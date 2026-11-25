@@ -19,8 +19,8 @@
          <div class="container">
 
         <div class="titulo">
-            <h1>Produtos</h1>
-            <span></span>
+            <h1>Pedidos</h1>
+            <span><img src="./image/Pedidos-tela.svg" alt=""></span>
         </div>
 
         <!-- ABAS -->
