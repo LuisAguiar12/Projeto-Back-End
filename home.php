@@ -82,27 +82,30 @@
                 </a>
             </div>
 
-            <section class="editorial-destaque" aria-labelledby="editorial-titulo">
-                <a class="editorial-foto" data-curtain data-cursor="VER A PECA" href="./produto.php?id=2" aria-label="Conhecer o Blazer Feminino Alfaiataria">
-                    <img src="./image/imagens_catalogo/Blazer Alfaiataria (Femenino).png" alt="Look de alfaiataria Lewis em tons claros, usado diante de uma fachada classica" loading="lazy" decoding="async">
-                    <span class="editorial-foto-indice" aria-hidden="true">LEWIS / 02</span>
-                    <span class="editorial-foto-link" aria-hidden="true">Ver a peca <b>?</b></span>
+            <section class="editorial-destaque" aria-labelledby="editorial-titulo" data-editorial-carousel data-index="0">
+                <a class="editorial-foto" data-curtain data-cursor="VER A PEÇA" href="./produto.php?id=2" aria-label="Conhecer o Blazer Feminino Alfaiataria">
+                    <img data-slide-image src="./image/imagens_catalogo/Blazer Alfaiataria (Femenino).png" alt="Blazer Feminino Alfaiataria" loading="lazy" decoding="async">
+                    <span class="editorial-foto-indice" data-slide-index aria-hidden="true">LEWIS / 01</span>
+                    <span class="editorial-foto-link" aria-hidden="true">Ver a peça <b>↗</b></span>
                 </a>
                 <div class="editorial-texto motion-reveal">
                     <span class="editorial-sobretitulo">Uma escolha para durar</span>
-                    <h2 id="editorial-titulo" data-reveal>
-                        <span class="linha"><span>Eleg&acirc;ncia</span></span>
-                        <span class="linha"><span>que permanece.</span></span>
-                    </h2>
-                    <p>Alfaiataria feminina de linhas precisas e presen&ccedil;a leve. Uma pe&ccedil;a pensada para acompanhar diferentes momentos, sem perder a sua assinatura.</p>
+                    <h2 id="editorial-titulo" data-slide-title data-reveal><span class="linha"><span>Elegância</span></span><span class="linha"><span>que permanece.</span></span></h2>
+                    <p data-slide-description>Alfaiataria feminina de linhas precisas e presença leve. Uma peça pensada para acompanhar diferentes momentos, sem perder a sua assinatura.</p>
                     <div class="editorial-produto">
                         <span>Em foco</span>
-                        <strong>Blazer Feminino Alfaiataria</strong>
-                        <span>R$ 349,90</span>
+                        <strong data-slide-name>Blazer Feminino Alfaiataria</strong>
+                        <span data-slide-price>R$ 349,90</span>
                     </div>
-                    <a class="editorial-cta" href="./produto.php?id=2" data-cursor="DESCOBRIR">Conhecer a pe&ccedil;a <span aria-hidden="true">&#8599;</span></a>
+                    <a class="editorial-cta" data-slide-link href="./produto.php?id=2" data-cursor="DESCOBRIR">Conhecer a peça <span aria-hidden="true">&#8599;</span></a>
+                    <div class="editorial-progresso" aria-hidden="true"><span data-carousel-progress></span></div>
+                    <div class="editorial-controles" aria-label="Controles do carrossel">
+                        <button type="button" data-carousel-prev aria-label="Produto anterior">&#8592;</button>
+                        <div class="editorial-pontos" role="group" aria-label="Escolher produto"><button type="button" data-carousel-dot="0" aria-label="Produto 1" aria-current="true"></button><button type="button" data-carousel-dot="1" aria-label="Produto 2"></button><button type="button" data-carousel-dot="2" aria-label="Produto 3"></button><button type="button" data-carousel-dot="3" aria-label="Produto 4"></button></div>
+                        <button type="button" data-carousel-next aria-label="Próximo produto">&#8594;</button>
+                    </div>
                 </div>
-                <span class="editorial-numero" aria-hidden="true">01</span>
+                <span class="editorial-numero" data-slide-number aria-hidden="true">01</span>
             </section>
 
             <ul class="beneficios" id="beneficios" aria-label="Benefícios Lewis">

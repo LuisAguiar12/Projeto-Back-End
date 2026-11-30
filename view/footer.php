@@ -8,6 +8,9 @@
 <script src="./js/home.js" defer></script>
 <?php endif; ?>
 <script src="./js/motion.js" defer></script>
+<?php if (basename($_SERVER["SCRIPT_NAME"] ?? "") === "home.php"): ?>
+<script src="./js/carrossel-home.js" defer></script>
+<?php endif; ?>
 <script>
 (() => {
     const key = "lewis-scroll-y";
