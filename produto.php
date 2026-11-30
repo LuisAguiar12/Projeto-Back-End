@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . "/data/produtos.php";
 require __DIR__ . "/data/sessao_favoritos.php";
+require __DIR__ . "/data/sessao_carrinho.php";
 
 $idProduto = filter_var($_GET["id"] ?? null, FILTER_VALIDATE_INT);
 $produto = null;
@@ -13,6 +14,18 @@ foreach ($produtos as $item) {
 
 if ($produto === null) {
     http_response_code(404);
+}
+
+$estoquePorTamanho = [];
+if ($produto !== null) {
+    $stmtEstoque = $conn->prepare("SELECT t.id_tamanho, t.sigla, e.quantidade FROM tamanhos t LEFT JOIN estoque e ON e.id_tamanho = t.id_tamanho AND e.id_produto = ? ORDER BY t.id_tamanho");
+    $stmtEstoque->bind_param("i", $idProduto);
+    $stmtEstoque->execute();
+    $resultadoEstoque = $stmtEstoque->get_result();
+    while ($linhaEstoque = $resultadoEstoque->fetch_assoc()) {
+        $estoquePorTamanho[] = $linhaEstoque;
+    }
+    $stmtEstoque->close();
 }
 
 function escaparProduto($valor)
@@ -63,15 +76,22 @@ $imagem = $produto !== null ? $produto->imagem : null;
                     <span class="produto-genero"><?= escaparProduto($produto->genero) ?></span>
                     <p class="produto-valor">R$ <?= number_format((float) $produto->preco, 2, ",", ".") ?></p>
 
-                    <fieldset class="produto-tamanhos">
-                        <legend>Tamanho</legend>
-                        <?php foreach (["P", "M", "G", "GG"] as $tamanho): ?>
-                            <label>
-                                <input type="radio" name="tamanho" value="<?= $tamanho ?>">
-                                <span><?= $tamanho ?></span>
-                            </label>
-                        <?php endforeach; ?>
-                    </fieldset>
+                    <form class="produto-adicionar-carrinho" action="./carrinho.php" method="post">
+                        <input type="hidden" name="token_carrinho" value="<?= escaparProduto($tokenCarrinho) ?>">
+                        <input type="hidden" name="acao" value="adicionar">
+                        <input type="hidden" name="id_produto" value="<?= (int) $produto->id_produto ?>">
+                        <fieldset class="produto-tamanhos">
+                            <legend>Tamanho</legend>
+                            <?php foreach ($estoquePorTamanho as $itemTamanho): ?>
+                                <?php $disponivel = (int) ($itemTamanho["quantidade"] ?? 0) > 0; ?>
+                                <label class="<?= $disponivel ? "" : "tamanho-esgotado" ?>">
+                                    <input type="radio" name="id_tamanho" value="<?= (int) $itemTamanho["id_tamanho"] ?>" <?= $disponivel ? "required" : "disabled" ?>>
+                                    <span><?= escaparProduto($itemTamanho["sigla"]) ?></span>
+                                </label>
+                            <?php endforeach; ?>
+                        </fieldset>
+                        <button class="botao-adicionar-carrinho" type="submit">Adicionar ao carrinho <span aria-hidden="true">&#8594;</span></button>
+                    </form>
 
                     <form class="produto-favoritar" action="./favoritos.php" method="post">
                         <input type="hidden" name="token_favoritos" value="<?= escaparProduto($tokenFavoritos) ?>">

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/../data/sessao_favoritos.php";
+require_once __DIR__ . "/../data/sessao_carrinho.php";
 ?>
 <header class="header" id="inicio">
         <nav class="header-navegacao" aria-label="Navegação principal">
@@ -11,9 +12,13 @@ require_once __DIR__ . "/../data/sessao_favoritos.php";
             <img src="./image/Lewis_Logo.svg" alt="Lewis">
         </a>
 
-        <nav class="header-acoes" aria-label="Busca e conta">
+        <nav class="header-acoes" aria-label="Busca, conta e carrinho">
             <button class="header-busca-toggle" type="button" aria-label="Abrir busca" aria-expanded="false" aria-controls="busca-site"><img src="./image/search.svg" alt=""></button>
-            <a href="./login.html" aria-label="Minha conta"><img src="./image/account-circle.svg" alt=""></a>
+            <a class="header-conta" href="./login.html" aria-label="Minha conta"><img src="./image/account-circle.svg" alt=""></a>
+            <a class="header-carrinho" href="./carrinho.php" aria-label="Carrinho, <?= $quantidadeCarrinho ?> <?= $quantidadeCarrinho === 1 ? "item" : "itens" ?>">
+                <img src="./image/lewis_svg_assets/cart.svg" alt="">
+                <?php if ($quantidadeCarrinho > 0): ?><span class="carrinho-contador" aria-hidden="true"><?= $quantidadeCarrinho ?></span><?php endif; ?>
+            </a>
             <a class="header-favoritos" href="./favoritos.php" aria-label="Favoritos, <?= count($idsFavoritos) ?> itens favoritados">
                 <img src="./image/heart-filled.svg" alt="">
                 <?php if (count($idsFavoritos) > 0): ?><span class="favoritos-contador" aria-hidden="true"><?= count($idsFavoritos) ?></span><?php endif; ?>

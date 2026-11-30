@@ -127,7 +127,7 @@
     }
 
     // Magnetic response and ripple feedback for controls throughout the site.
-    const magneticTargets = document.querySelectorAll('.editorial-cta, .produto-favorito button, .favorito-remover button, .produto-favoritar button, .catalogo-busca button, .busca-site button, .botao-voltar-catalogo, .produto-voltar, .produto-tamanhos label, .header .menu-link, .header .header-acoes a, .header .header-busca-toggle');
+    const magneticTargets = document.querySelectorAll('.editorial-cta, .botao-adicionar-carrinho, .carrinho-continuar, .carrinho-vazio a, .produto-favorito button, .favorito-remover button, .produto-favoritar button, .catalogo-busca button, .busca-site button, .botao-voltar-catalogo, .produto-voltar, .produto-tamanhos label, .header .menu-link, .header .header-acoes a, .header .header-busca-toggle');
     if (finePointer.matches && !reducedMotion) {
         magneticTargets.forEach((control) => {
             control.classList.add('motion-magnetic');

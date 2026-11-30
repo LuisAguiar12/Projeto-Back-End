@@ -345,3 +345,37 @@
     background: #d6b77a;
     color: #100a05;
 }
+
+.header-carrinho { position: relative; }
+.header-carrinho img { width: 30px; height: 30px; }
+.carrinho-contador {
+    position: absolute;
+    top: 1px;
+    right: 0;
+    display: grid;
+    min-width: 17px;
+    height: 17px;
+    place-items: center;
+    padding: 0 4px;
+    border: 1px solid var(--preto-header);
+    border-radius: 999px;
+    background: #d6b77a;
+    color: #090807;
+    font: 700 10px/1 Arial, sans-serif;
+}
+
+@media (max-width: 560px) {
+    .header { padding-right: 12px; padding-left: 12px; }
+    .header-navegacao, .header-acoes { gap: 4px; }
+    .header .menu-link, .header a, .header-busca-toggle { width: 40px; }
+    .header .header-logo { width: clamp(90px, 22vw, 120px); }
+    .header-acoes img, .header-busca-toggle img { width: 27px; height: 27px; }
+}
+@media (max-width: 400px) {
+    .header-navegacao, .header-acoes { gap: 0; }
+    .header .header-conta { display: none; }
+    .header .menu-link, .header a, .header-busca-toggle { width: 36px; }
+    .header .header-logo { width: clamp(72px, 24vw, 96px); }
+    .header-acoes img, .header-busca-toggle img { width: 25px; height: 25px; }
+    .menu-icone--catalogo { width: 31px; height: 31px; }
+}

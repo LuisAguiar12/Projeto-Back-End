@@ -175,7 +175,7 @@
 
 .busca-site:not([hidden]) { animation: search-panel-in 360ms var(--motion-ease) both; }
 @keyframes search-panel-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
-.favoritos-contador { animation: badge-pop 360ms var(--motion-ease) both; }
+.favoritos-contador, .carrinho-contador { animation: badge-pop 360ms var(--motion-ease) both; }
 @keyframes badge-pop { from { transform: scale(.55); opacity: .3; } to { transform: scale(1); opacity: 1; } }
 .produto-favorito button:hover, .favorito-remover button:hover { color: #8c6f3a; }
 .produto-favorito button:active, .produto-favoritar button:active { animation: heart-tap 340ms var(--motion-ease); }
