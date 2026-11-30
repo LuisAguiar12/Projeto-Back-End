@@ -47,8 +47,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             $nome = trim((string) ($_POST["nome"] ?? ""));
             $email = trim((string) ($_POST["email"] ?? ""));
-            $forma = (string) ($_POST["forma_entrega"] ?? "");
-            if (tamanhoTextoPagamento($nome) < 2 || tamanhoTextoPagamento($nome) > 120 || !filter_var($email, FILTER_VALIDATE_EMAIL) || tamanhoTextoPagamento($email) > 190 || $forma !== "retirada") {
+            $forma = (string) ($_POST["forma_pagamento"] ?? "");
+            if (tamanhoTextoPagamento($nome) < 2 || tamanhoTextoPagamento($nome) > 120 || !filter_var($email, FILTER_VALIDATE_EMAIL) || tamanhoTextoPagamento($email) > 190 || $forma !== "pix") {
                 throw new DomainException("Confira seus dados de entrega e escolha uma forma de pagamento.");
             }
 
