@@ -443,9 +443,4 @@ $resultado = $stmt->get_result();
 
 </body>
 </html>
-<<<<<<< HEAD
-=======
 
-
-
->>>>>>> fcfd7fe5476fb56faa03c6e387f802f5d855275d
