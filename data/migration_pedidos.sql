@@ -33,5 +33,6 @@ CREATE TABLE IF NOT EXISTS itens_pedido_visitante (
         REFERENCES tamanhos (id_tamanho)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+ALTER TABLE pedidos_visitantes MODIFY forma_pagamento ENUM('retirada','pix') NOT NULL;
 UPDATE pedidos_visitantes SET forma_pagamento = 'pix';
 ALTER TABLE pedidos_visitantes MODIFY endereco_entrega VARCHAR(255) NULL, MODIFY cidade VARCHAR(120) NULL, MODIFY cep VARCHAR(12) NULL, MODIFY forma_pagamento ENUM('pix') NOT NULL;
