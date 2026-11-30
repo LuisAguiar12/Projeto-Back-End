@@ -91,6 +91,7 @@ $imagem = $produto !== null ? $produto->imagem : null;
                             <?php endforeach; ?>
                         </fieldset>
                         <button class="botao-adicionar-carrinho" type="submit">Adicionar ao carrinho <span aria-hidden="true">&#8594;</span></button>
+                        <button class="botao-comprar-agora" type="submit" formaction="./pagamento.php" formmethod="post" name="comprar_agora" value="1">Comprar agora <span aria-hidden="true">&#8599;</span></button>
                     </form>
 
                     <form class="produto-favoritar" action="./favoritos.php" method="post">

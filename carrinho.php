@@ -223,6 +223,7 @@ $stmtItens->close();
                     <h2>Total parcial</h2>
                     <p><span>Produtos</span><strong>R$ <?= number_format($totalCentavos / 100, 2, ",", ".") ?></strong></p>
                     <small>Revise os tamanhos e as quantidades antes de continuar comprando.</small>
+                    <a class="carrinho-finalizar" href="./pagamento.php">Ir para pagamento <span aria-hidden="true">&#8594;</span></a>
                     <a class="carrinho-continuar" href="./catalogo.php">Continuar comprando <span aria-hidden="true">&#8594;</span></a>
                 </aside>
             </div>
