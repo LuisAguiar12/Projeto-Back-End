@@ -9,11 +9,13 @@ $tamanho = (int) ($_GET["tamanho"] ?? 0);
 
 // Buscar categorias
 $sql_categorias = "SELECT * FROM categorias ORDER BY nome";
-$categorias = $conexao->query($sql_categorias);
+
+$categorias = $conn->query($sql_categorias);
 
 // Buscar tamanhos
 $sql_tamanhos = "SELECT * FROM tamanhos ORDER BY id_tamanho";
-$tamanhos = $conexao->query($sql_tamanhos);
+$tamanhos = $conn->query($sql_tamanhos);
+
 
 // Buscar produtos do estoque
 $sql = "SELECT
@@ -59,7 +61,8 @@ $sql = "SELECT
 
         ORDER BY p.nome, t.id_tamanho";
 
-$stmt = $conexao->prepare($sql);
+$stmt = $conn->prepare($sql);
+
 
 $busca = "%" . $pesquisa . "%";
 
@@ -440,3 +443,9 @@ $resultado = $stmt->get_result();
 
 </body>
 </html>
+<<<<<<< HEAD
+=======
+
+
+
+>>>>>>> fcfd7fe5476fb56faa03c6e387f802f5d855275d
