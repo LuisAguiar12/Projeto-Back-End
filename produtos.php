@@ -6,10 +6,16 @@ $sql = "SELECT
     produtos.id_produto,
     produtos.nome,
     produtos.preco,
+    produtos.status,
     categorias.nome AS categoria,
     generos.nome AS genero,
-    SUM(estoque.quantidade) AS estoque_total,
-    produtos_imagens.url_imagem AS imagem
+    COALESCE(estoque_total.estoque_total, 0) AS estoque_total,
+    (
+        SELECT url_imagem
+        FROM produtos_imagens
+        WHERE produtos_imagens.id_produto = produtos.id_produto
+        LIMIT 1
+    ) AS imagem
 
 FROM produtos
 
@@ -19,19 +25,14 @@ INNER JOIN categorias
 INNER JOIN generos
     ON produtos.id_genero = generos.id_genero
 
-INNER JOIN estoque
-    ON produtos.id_produto = estoque.id_produto
+LEFT JOIN (
+    SELECT id_produto, SUM(quantidade) AS estoque_total
+    FROM estoque
+    GROUP BY id_produto
+) AS estoque_total
+    ON produtos.id_produto = estoque_total.id_produto
 
-LEFT JOIN produtos_imagens
-    ON produtos.id_produto = produtos_imagens.id_produto
-
-GROUP BY
-    produtos.id_produto,
-    produtos.nome,
-    produtos.preco,
-    categorias.nome,
-    generos.nome,
-    produtos_imagens.url_imagem";
+ORDER BY produtos.id_produto DESC";
 
 $resultado = $conn->query($sql);
 
@@ -80,7 +81,7 @@ if (!$resultado) {
                     <select name="categoria" id="categoria">
                         <option value="">Todas as Categorias</option>
                         <option value="blazer">Blazer</option>
-                        <option value="calca">Calça</option>
+                        <option value="calça">Calça</option>
                         <option value="terno">Terno</option>
                         <option value="blusa">Blusa</option>
                     </select>
@@ -105,14 +106,13 @@ if (!$resultado) {
                     </select>
                 </div>
 
-                <!-- FILTRO DE STATUS -->
-
-                <div class="">
+                <div>
                     <a href="./adicionar-produto.php" class="btn-adicionar">
                         <span class="icone-mais">+</span>
                         <span>Adicionar produto</span>
                     </a>
                 </div>
+
             </div>
 
 
@@ -135,57 +135,80 @@ if (!$resultado) {
                     </thead>
 
                     <tbody>
-                        <?php while ($produto = $resultado->fetch_object()): ?>
+                    <tbody>
 
-                            <tr data-status="ativo">
+                        <?php if ($resultado->num_rows > 0): ?>
 
-                                <td>
-                                    <?php if (!empty($produto->imagem)): ?>
-                                        <img
-                                            src="<?= htmlspecialchars($produto->imagem) ?>"
-                                            alt="<?= htmlspecialchars($produto->nome) ?>"
-                                            class="imgTable">
-                                    <?php else: ?>
-                                        <span>Sem imagem</span>
-                                    <?php endif; ?>
-                                </td>
+                            <?php while ($produto = $resultado->fetch_object()): ?>
 
-                                <td class="cliente">
-                                    <?= htmlspecialchars($produto->nome) ?>
-                                </td>
+                                <?php
+                                $statusProduto = strtolower(trim($produto->status));
+                                ?>
 
-                                <td class="data">
-                                    <?= htmlspecialchars($produto->categoria) ?>
-                                </td>
+                                <tr
+                                    data-categoria="<?= htmlspecialchars($produto->categoria) ?>"
+                                    data-genero="<?= htmlspecialchars($produto->genero) ?>"
+                                    data-status="<?= htmlspecialchars($statusProduto) ?>">
 
-                                <td class="data">
-                                    <?= htmlspecialchars($produto->genero) ?>
-                                </td>
+                                    <td>
+                                        <?php if (!empty($produto->imagem)): ?>
+                                            <img
+                                                src="<?= htmlspecialchars($produto->imagem) ?>"
+                                                alt="<?= htmlspecialchars($produto->nome) ?>"
+                                                class="imgTable">
+                                        <?php else: ?>
+                                            <span>Sem imagem</span>
+                                        <?php endif; ?>
+                                    </td>
 
-                                <td class="data">
-                                    R$ <?= number_format($produto->preco, 2, ',', '.') ?>
-                                </td>
+                                    <td class="cliente">
+                                        <?= htmlspecialchars($produto->nome) ?>
+                                    </td>
 
-                                <td class="data">
-                                    <?= $produto->estoque_total ?>
-                                </td>
+                                    <td class="data">
+                                        <?= htmlspecialchars($produto->categoria) ?>
+                                    </td>
 
-                                <td>
-                                    <span>Ativo</span>
-                                </td>
+                                    <td class="data">
+                                        <?= htmlspecialchars($produto->genero) ?>
+                                    </td>
 
-                                <td>
-                                    <button
-                                        class="acao btn-acao"
-                                        type="button"
-                                        onclick="abrirModal()">
-                                        •••
-                                    </button>
-                                </td>
+                                    <td class="data">
+                                        R$ <?= number_format($produto->preco, 2, ',', '.') ?>
+                                    </td>
 
+                                    <td class="data">
+                                        <?= $produto->estoque_total ?>
+                                    </td>
+
+                                    <td>
+                                        <span>
+                                          <?= htmlspecialchars($produto->status) ?>
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <button
+                                            class="acao btn-acao"
+                                            type="button"
+                                            onclick="abrirModal()">
+                                            •••
+                                        </button>
+                                    </td>
+
+                                </tr>
+
+                            <?php endwhile; ?>
+
+                        <?php else: ?>
+
+                            <tr>
+                                <td colspan="8">Nenhum produto cadastrado.</td>
                             </tr>
 
-                        <?php endwhile; ?>
+                        <?php endif; ?>
+
+                    </tbody>
     </main>
 
     <!-- MODAL -->

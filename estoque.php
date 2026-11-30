@@ -121,6 +121,7 @@ $resultado = $stmt->get_result();
                 <input
                     type="text"
                     name="pesquisa"
+                    class="input-pesquisa"
                     placeholder="Buscar produtos"
                     value="<?= htmlspecialchars($pesquisa) ?>"
                 >
@@ -171,7 +172,6 @@ $resultado = $stmt->get_result();
 
                 </div>
 
-                <button type="submit">Buscar</button>
 
             </form>
 

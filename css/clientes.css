@@ -40,14 +40,14 @@ main {
 .tabela thead {
   background: #080808;
   color: white;
-  height: 60px;
+  height: 42px;
 }
 .tabela tbody {
   height: 100px;
 }
 .tabela th {
   padding: 14px 12px;
-  font-size: 15px;
+  font-size: 12px;
   font-weight: normal;
   text-align: left;
 }

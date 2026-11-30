@@ -66,12 +66,19 @@ body{
     color: #000;
 }
 
-
+.input-pesquisa {
+    width: 50%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 16px;
+}
 
 .tabela-container {
     width: 100%;
     overflow-x: auto;
     border-radius: 8px;
+    max-height: 380px;
 }
 
 .tabela {

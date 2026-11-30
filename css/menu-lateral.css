@@ -69,3 +69,23 @@
     padding: 10px;
     
 }
+
+.titulo-pagina {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    font-family: Arial, sans-serif;
+    font-size: 40px;
+    font-weight: 700;
+    color: #555;
+
+    margin: 30px 0 50px 90px;
+}
+
+/* Ícone ao lado do título */
+.titulo-pagina i,
+.titulo-pagina svg {
+    width: 35px;
+    height: 35px;
+}
