@@ -1,33 +1,183 @@
 <?php
-require "./data/auth.php";
+
+require "./data/conexao.php";
 
 $mensagem_erro = "";
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nome = trim($_POST['nome']);
-    $email = trim($_POST['email']);
-    $senha = trim($_POST['senha']);
+// CADASTRAR PRODUTO
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    if ($nome == '' || $email == '' || $senha == '') {
-        $mensagem_erro = 'Preencha todos os campos';
+    // RECEBER DADOS DO FORMULÁRIO
+    $nome = trim($_POST["nome"] ?? "");
+    $descricao = trim($_POST["descricao"] ?? "");
+    $categoria = (int) ($_POST["categoria"] ?? 0);
+    $genero = (int) ($_POST["genero"] ?? 0);
+    $tamanho = (int) ($_POST["tamanho"] ?? 0);
+    $preco = (float) ($_POST["preco"] ?? 0);
+    $quantidade = (int) ($_POST["estoque"] ?? 0);
+    $status = $_POST["status"] ?? "";
+
+    // VERIFICAR CAMPOS
+    if (
+        $nome === "" ||
+        $descricao === "" ||
+        $categoria <= 0 ||
+        $genero <= 0 ||
+        $tamanho <= 0 ||
+        $preco <= 0 ||
+        $quantidade < 0 ||
+        !in_array($status, ["Ativo", "Inativo"], true)
+    ) {
+
+        if ($nome === "") {
+            $mensagem_erro = "O nome está vazio.";
+        } elseif ($descricao === "") {
+            $mensagem_erro = "A descrição está vazia.";
+        } elseif ($categoria <= 0) {
+            $mensagem_erro = "Selecione uma categoria.";
+        } elseif ($genero <= 0) {
+            $mensagem_erro = "Selecione um gênero.";
+        } elseif ($tamanho <= 0) {
+            $mensagem_erro = "Selecione um tamanho.";
+        } elseif ($preco <= 0) {
+            $mensagem_erro = "O preço precisa ser maior que zero.";
+        } elseif ($quantidade < 0) {
+            $mensagem_erro = "A quantidade não pode ser negativa.";
+        } elseif (!in_array($status, ["Ativo", "Inativo"], true)) {
+            $mensagem_erro = "Selecione o status do produto.";
+        }
     } else {
-        $sql = "INSERT INTO usuarios
-        (nome, email, senha)
-        VALUES (?, ?, ?)";
 
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param("sss", $nome, $email, $senha);
+        $imagens_salvas = [];
 
         try {
+
+            // INICIAR TRANSAÇÃO
+            $conn->begin_transaction();
+
+            // 1. CADASTRAR PRODUTO
+            $sql = "INSERT INTO produtos
+                (nome, descricao, preco, id_categoria, id_genero, status)
+                VALUES (?, ?, ?, ?, ?, ?)";
+
+            $stmt = $conn->prepare($sql);
+
+            $stmt->bind_param(
+                "ssdiis",
+                $nome,
+                $descricao,
+                $preco,
+                $categoria,
+                $genero,
+                $status
+            );
+
             $stmt->execute();
+
+            // PEGAR ID DO PRODUTO CADASTRADO
+            $id_produto = $conn->insert_id;
+
+            // 2. CADASTRAR ESTOQUE
+            $sql_estoque = "INSERT INTO estoque
+                (id_produto, id_tamanho, quantidade)
+                VALUES (?, ?, ?)";
+
+            $stmt_estoque = $conn->prepare($sql_estoque);
+
+            $stmt_estoque->bind_param(
+                "iii",
+                $id_produto,
+                $tamanho,
+                $quantidade
+            );
+
+            $stmt_estoque->execute();
+
+            // 3. CADASTRAR IMAGENS
+            $pasta = "./uploads/produtos/";
+
+            if (!is_dir($pasta)) {
+                mkdir($pasta, 0775, true);
+            }
+
+            if (isset($_FILES["imagens"])) {
+
+                $sql_imagem = "INSERT INTO produtos_imagens
+                    (id_produto, url_imagem)
+                    VALUES (?, ?)";
+
+                $stmt_imagem = $conn->prepare($sql_imagem);
+
+                $tipos_permitidos = [
+                    "image/jpeg" => "jpg",
+                    "image/png" => "png",
+                    "image/svg+xml" => "svg"
+                ];
+
+                $finfo = new finfo(FILEINFO_MIME_TYPE);
+
+                foreach ($_FILES["imagens"]["tmp_name"] as $i => $tmp) {
+
+                    if ($_FILES["imagens"]["error"][$i] === UPLOAD_ERR_NO_FILE) {
+                        continue;
+                    }
+
+                    if ($_FILES["imagens"]["error"][$i] !== UPLOAD_ERR_OK) {
+                        throw new Exception("Erro ao enviar uma imagem.");
+                    }
+
+                    $mime = $finfo->file($tmp);
+
+                    if (!isset($tipos_permitidos[$mime])) {
+                        throw new Exception("Formato de imagem inválido.");
+                    }
+
+                    $extensao = $tipos_permitidos[$mime];
+
+                    $nome_imagem = bin2hex(random_bytes(16)) . "." . $extensao;
+
+                    $caminho = $pasta . $nome_imagem;
+
+                    if (!move_uploaded_file($tmp, $caminho)) {
+                        throw new Exception("Não foi possível salvar a imagem.");
+                    }
+
+                    $imagens_salvas[] = $caminho;
+
+                    $stmt_imagem->bind_param(
+                        "is",
+                        $id_produto,
+                        $caminho
+                    );
+
+                    $stmt_imagem->execute();
+                }
+
+                $stmt_imagem->close();
+            }
+
+            // CONFIRMAR CADASTRO
+            $conn->commit();
+
+            header("Location: produtos.php?cadastro=sucesso");
             exit;
-        } catch (mysqli_sql_exception $e) {
-            $mensagem_erro = $e->getCode() === 1062
-                ? "Email ja Cadastrado"
-                : 'Erro ao cadastrar';
+        } catch (Throwable $e) {
+
+            // DESFAZER CADASTRO EM CASO DE ERRO
+            $conn->rollback();
+
+            // EXCLUIR IMAGENS QUE JÁ FORAM ENVIADAS
+            foreach ($imagens_salvas as $imagem) {
+                if (file_exists($imagem)) {
+                    unlink($imagem);
+                }
+            }
+
+            $mensagem_erro = "Erro ao cadastrar produto: " . $e->getMessage();
         }
     }
 }
+
 ?>
 
 <!DOCTYPE html>
@@ -147,10 +297,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             <select name="tamanho" id="tamanho">
                                 <option value=""></option>
-                                <option value="P">P</option>
-                                <option value="M">M</option>
-                                <option value="G">G</option>
-                                <option value="GG">GG</option>
+                                <option value="1">P</option>
+                                <option value="2">M</option>
+                                <option value="3">G</option>
+                                <option value="4">GG</option>
                             </select>
                         </div>
 
@@ -212,6 +362,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
 
             </form>
+
+            <?php if ($mensagem_erro): ?>
+                <p><?= $mensagem_erro ?></p>
+            <?php endif; ?>
 
         </div>
 

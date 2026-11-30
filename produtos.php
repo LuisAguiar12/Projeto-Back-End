@@ -89,7 +89,7 @@ $resultado = $conn->query($sql);
                 <!-- FILTRO DE STATUS -->
 
                 <div class="">
-                    <a href="adicionar-produto.php" class="btn-adicionar">
+                    <a href="./adicionar-produto.php" class="btn-adicionar">
                         <span class="icone-mais">+</span>
                         <span>Adicionar produto</span>
                     </a>
