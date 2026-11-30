@@ -132,7 +132,14 @@ body {
 
 .campo label {
     font-size: 16px;
+    
 }
+.camera{
+    color: white;
+    width: 17px;
+    height: 14px;
+}
+
 
 .campo input {
     width: 100%;
@@ -172,48 +179,8 @@ body {
     min-width: 165px;
 }
 
-/* Responsividade */
-
-@media (max-width: 650px) {
-
-    body {
-        padding: 35px 15px;
-    }
-
-    .titulo {
-        margin-bottom: 35px;
-    }
-
-    .titulo h1 {
-        font-size: 28px;
-    }
-
-    .container {
-        flex-direction: column;
-        padding: 20px;
-    }
-
-    .foto-perfil {
-        width: 100%;
-        border-right: none;
-        border-bottom: 1px solid #d8b979;
-        padding-bottom: 20px;
-    }
-
-    .informacoes {
-        width: 100%;
-        padding: 20px 0;
-    }
-
-    .informacoes h2 {
-        margin-bottom: 20px;
-    }
-
-    .campos {
-        grid-template-columns: 1fr;
-    }
-
-    .botoes {
-        flex-wrap: wrap;
-    }
+svg{
+    width: 15px;
+    height: 15px;
+    align-items: center;
 }
