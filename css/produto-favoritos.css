@@ -475,8 +475,6 @@
 .carrinho-vazio-icone { color: #b99458; font: 34px var(--fonte-serif); }
 .carrinho-vazio h2 { margin: 0; font: 400 28px var(--fonte-serif); }
 .carrinho-vazio p { margin: 0 0 7px; color: #766b5d; font: 13px var(--fonte-sans); }
-.carrinho-vazio a { padding: 13px 18px; border: 1px solid #8c6f3a; color: #201b16; font: 600 11px var(--fonte-sans); letter-spacing: .08em; text-decoration: none; text-transform: uppercase; transition: color 220ms ease, background 220ms ease; }
-.carrinho-vazio a:hover { background: #8c6f3a; color: #fffaf1; }
 .carrinho-aviso, .carrinho-erro { margin: 0 0 20px; text-align: center; font: 13px var(--fonte-sans); }
 .carrinho-aviso { color: #557342; }
 .carrinho-erro { color: #a33a2d; }

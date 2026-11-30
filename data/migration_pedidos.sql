@@ -3,10 +3,10 @@ CREATE TABLE IF NOT EXISTS pedidos_visitantes (
     chave_sessao CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     nome_cliente VARCHAR(120) NOT NULL,
     email_cliente VARCHAR(190) NOT NULL,
-    endereco_entrega VARCHAR(255) NOT NULL,
-    cidade VARCHAR(120) NOT NULL,
-    cep VARCHAR(12) NOT NULL,
-    forma_pagamento ENUM('pix', 'cartao', 'boleto') NOT NULL,
+    endereco_entrega VARCHAR(255) NULL,
+    cidade VARCHAR(120) NULL,
+    cep VARCHAR(12) NULL,
+    forma_pagamento ENUM('retirada') NOT NULL,
     status_pagamento ENUM('aguardando', 'confirmado', 'cancelado') NOT NULL DEFAULT 'aguardando',
     total DECIMAL(10,2) NOT NULL,
     criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -32,3 +32,6 @@ CREATE TABLE IF NOT EXISTS itens_pedido_visitante (
     CONSTRAINT fk_itens_pedido_visitante_tamanho FOREIGN KEY (id_tamanho)
         REFERENCES tamanhos (id_tamanho)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+UPDATE pedidos_visitantes SET forma_pagamento = 'retirada';
+ALTER TABLE pedidos_visitantes MODIFY endereco_entrega VARCHAR(255) NULL, MODIFY cidade VARCHAR(120) NULL, MODIFY cep VARCHAR(12) NULL, MODIFY forma_pagamento ENUM('retirada') NOT NULL;

@@ -42,9 +42,8 @@ $imagem = $produto !== null ? $produto->imagem : null;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= $produto ? escaparProduto($produto->nome) . " | LEWIS" : "Produto não encontrado | LEWIS" ?></title>
+    <title><?= $produto ? escaparProduto($produto->nome) . " | LEWIS" : "Produto nÃ£o encontrado | LEWIS" ?></title>
     <link rel="stylesheet" href="./css/header.css">
-    <link rel="stylesheet" href="./css/style.css">
     <link rel="stylesheet" href="./css/footer.css">
     <link rel="stylesheet" href="./css/produto-favoritos.css">
     <link rel="stylesheet" href="./css/motion.css">
@@ -56,13 +55,13 @@ $imagem = $produto !== null ? $produto->imagem : null;
     <main>
         <?php if ($produto === null): ?>
             <section class="produto-nao-encontrado">
-                <h1>Produto não encontrado</h1>
-                <p>Este produto não está disponível no catálogo.</p>
-                <a class="botao-voltar-catalogo" href="./catalogo.php">Voltar ao catálogo</a>
+                <h1>Produto nÃ£o encontrado</h1>
+                <p>Este produto nÃ£o estÃ¡ disponÃ­vel no catÃ¡logo.</p>
+                <a class="botao-voltar-catalogo" href="./catalogo.php">Voltar ao catÃ¡logo</a>
             </section>
         <?php else: ?>
             <div class="produto-detalhe">
-                <a class="produto-voltar" href="./catalogo.php" aria-label="Voltar ao catálogo">← Voltar ao catálogo</a>
+                <a class="produto-voltar" href="./catalogo.php" aria-label="Voltar ao catÃ¡logo">â† Voltar ao catÃ¡logo</a>
 
                 <div class="produto-galeria" data-curtain>
                     <img
@@ -100,13 +99,13 @@ $imagem = $produto !== null ? $produto->imagem : null;
                         <input type="hidden" name="id_produto" value="<?= (int) $produto->id_produto ?>">
                         <input type="hidden" name="return_to" value="./produto.php?id=<?= (int) $produto->id_produto ?>">
                         <button type="submit" class="<?= $favorito ? "favorito-ativo" : "" ?>">
-                            <?= $favorito ? "♥ Remover dos favoritos" : "♡ Adicionar aos favoritos" ?>
+                            <?= $favorito ? "â™¥ Remover dos favoritos" : "â™¡ Adicionar aos favoritos" ?>
                         </button>
                     </form>
                 </section>
 
                 <aside class="produto-descricao">
-                    <h2>Descrição</h2>
+                    <h2>DescriÃ§Ã£o</h2>
                     <p><?= escaparProduto($produto->descricao) ?></p>
                     <dl>
                         <div>
@@ -114,7 +113,7 @@ $imagem = $produto !== null ? $produto->imagem : null;
                             <dd><?= escaparProduto($produto->categoria) ?></dd>
                         </div>
                         <div>
-                            <dt>Referência</dt>
+                            <dt>ReferÃªncia</dt>
                             <dd>#<?= (int) $produto->id_produto ?></dd>
                         </div>
                     </dl>

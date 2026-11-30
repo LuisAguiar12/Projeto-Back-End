@@ -27,7 +27,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $tokenEnviado = $_POST["token_carrinho"] ?? "";
     if (!is_string($tokenEnviado) || !hash_equals($tokenCarrinho, $tokenEnviado)) {
         http_response_code(403);
-        $erro = "Sua sessão expirou. Atualize a página e tente novamente.";
+        $erro = "Sua sessÃ£o expirou. Atualize a pÃ¡gina e tente novamente.";
     } else {
         try {
             if (isset($_POST["comprar_agora"])) {
@@ -47,11 +47,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             $nome = trim((string) ($_POST["nome"] ?? ""));
             $email = trim((string) ($_POST["email"] ?? ""));
-            $endereco = trim((string) ($_POST["endereco"] ?? ""));
-            $cidade = trim((string) ($_POST["cidade"] ?? ""));
-            $cep = trim((string) ($_POST["cep"] ?? ""));
-            $forma = (string) ($_POST["forma_pagamento"] ?? "");
-            if (tamanhoTextoPagamento($nome) < 2 || tamanhoTextoPagamento($nome) > 120 || !filter_var($email, FILTER_VALIDATE_EMAIL) || tamanhoTextoPagamento($email) > 190 || tamanhoTextoPagamento($endereco) < 5 || tamanhoTextoPagamento($endereco) > 255 || tamanhoTextoPagamento($cidade) < 2 || tamanhoTextoPagamento($cidade) > 120 || !preg_match('/^[0-9.\- ]{8,12}$/', $cep) || !in_array($forma, ["pix", "cartao", "boleto"], true)) {
+            $forma = (string) ($_POST["forma_entrega"] ?? "");
+            if (tamanhoTextoPagamento($nome) < 2 || tamanhoTextoPagamento($nome) > 120 || !filter_var($email, FILTER_VALIDATE_EMAIL) || tamanhoTextoPagamento($email) > 190 || $forma !== "retirada") {
                 throw new DomainException("Confira seus dados de entrega e escolha uma forma de pagamento.");
             }
 
@@ -71,7 +68,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $stmtItens->execute();
             $itens = $stmtItens->get_result()->fetch_all(MYSQLI_ASSOC);
             $stmtItens->close();
-            if (!$itens) throw new DomainException("Seu carrinho está vazio.");
+            if (!$itens) throw new DomainException("Seu carrinho estÃ¡ vazio.");
 
             $totalCentavos = 0;
             foreach ($itens as $item) {
@@ -81,8 +78,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $totalCentavos += (int) round((float) $item["preco"] * 100) * (int) $item["quantidade"];
             }
             $total = number_format($totalCentavos / 100, 2, ".", "");
-            $stmtPedidoNovo = $conn->prepare("INSERT INTO pedidos_visitantes (chave_sessao, nome_cliente, email_cliente, endereco_entrega, cidade, cep, forma_pagamento, total) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-            $stmtPedidoNovo->bind_param("ssssssss", $chaveCarrinho, $nome, $email, $endereco, $cidade, $cep, $forma, $total);
+            $stmtPedidoNovo = $conn->prepare("INSERT INTO pedidos_visitantes (chave_sessao, nome_cliente, email_cliente, endereco_entrega, cidade, cep, forma_pagamento, total) VALUES (?, ?, ?, NULL, NULL, NULL, ?, ?)");
+            $stmtPedidoNovo->bind_param("sssss", $chaveCarrinho, $nome, $email, $forma, $total);
             $stmtPedidoNovo->execute();
             $idPedido = $conn->insert_id;
             $stmtPedidoNovo->close();
@@ -120,7 +117,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             try { $conn->rollback(); } catch (Throwable $ignorado) {}
             error_log("Falha ao concluir pedido: " . $ex->getMessage());
             http_response_code(500);
-            $erro = "Não foi possível concluir seu pedido agora. Tente novamente.";
+            $erro = "NÃ£o foi possÃ­vel concluir seu pedido agora. Tente novamente.";
         }
     }
 }
@@ -151,28 +148,28 @@ if (!$pedidoConcluido) {
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pagamento | LEWIS</title>
-    <link rel="stylesheet" href="./css/header.css"><link rel="stylesheet" href="./css/style.css"><link rel="stylesheet" href="./css/footer.css"><link rel="stylesheet" href="./css/produto-favoritos.css"><link rel="stylesheet" href="./css/motion.css">
+    <link rel="stylesheet" href="./css/header.css"><link rel="stylesheet" href="./css/footer.css"><link rel="stylesheet" href="./css/produto-favoritos.css"><link rel="stylesheet" href="./css/motion.css">
 </head>
 <body>
 <?php require __DIR__ . "/view/header.php"; ?>
 <main class="pagamento-pagina">
     <header class="pagamento-cabecalho motion-reveal"><span>FINALIZE SUA ESCOLHA</span><h1><?= $pedidoConcluido ? "Pedido recebido" : "Pagamento" ?></h1></header>
     <?php if ($pedidoConcluido): ?>
-        <section class="pagamento-sucesso"><span class="pagamento-selo" aria-hidden="true">&#10003;</span><h2>Obrigado pela sua compra.</h2><p>Pedido #<?= (int) $pedidoConcluido["id_pedido"] ?> registrado em nosso sistema.</p><p>Total: <strong>R$ <?= number_format((float) $pedidoConcluido["total"], 2, ",", ".") ?></strong></p><p>Forma escolhida: <?= ["pix" => "PIX", "cartao" => "Cartão (simulação)", "boleto" => "Boleto (simulação)"][$pedidoConcluido["forma_pagamento"]] ?> · Pagamento <?= $pedidoConcluido["status_pagamento"] === "aguardando" ? "aguardando integração" : escaparPagamento($pedidoConcluido["status_pagamento"]) ?>.</p><a href="./catalogo.php">Voltar ao catálogo</a></section>
+        <section class="pagamento-sucesso"><span class="pagamento-selo" aria-hidden="true">&#10003;</span><h2>Obrigado pela sua compra.</h2><p>Pedido #<?= (int) $pedidoConcluido["id_pedido"] ?> registrado em nosso sistema.</p><p>Total: <strong>R$ <?= number_format((float) $pedidoConcluido["total"], 2, ",", ".") ?></strong></p><p>Retirada na loja. Seu pedido estÃ¡ aguardando confirmaÃ§Ã£o.</p><a href="./catalogo.php">Voltar ao catÃ¡logo</a></section>
     <?php elseif ($itensCheckout): ?>
         <?php if ($erro): ?><p class="carrinho-erro" role="alert"><?= escaparPagamento($erro) ?></p><?php endif; ?>
         <div class="pagamento-layout">
             <form class="pagamento-form" action="./pagamento.php" method="post">
                 <input type="hidden" name="token_carrinho" value="<?= escaparPagamento($tokenCarrinho) ?>">
-                <fieldset><legend>Dados para entrega</legend><label>Nome completo<input name="nome" autocomplete="name" maxlength="120" required></label><label>E-mail<input type="email" name="email" autocomplete="email" maxlength="190" required></label><label>Endereço e número<input name="endereco" autocomplete="street-address" maxlength="255" required></label><div class="pagamento-campos-duplos"><label>Cidade<input name="cidade" autocomplete="address-level2" maxlength="120" required></label><label>CEP<input name="cep" autocomplete="postal-code" inputmode="numeric" pattern="[0-9.\\- ]{8,12}" maxlength="12" required></label></div></fieldset>
-                <fieldset><legend>Forma de pagamento</legend><label class="pagamento-opcao"><input type="radio" name="forma_pagamento" value="pix" required><span>PIX<small>Pagamento demonstrativo</small></span></label><label class="pagamento-opcao"><input type="radio" name="forma_pagamento" value="cartao"><span>Cartão<small>Sem captura ou armazenamento de dados</small></span></label><label class="pagamento-opcao"><input type="radio" name="forma_pagamento" value="boleto"><span>Boleto<small>Pagamento demonstrativo</small></span></label></fieldset>
-                <p class="pagamento-nota">Esta loja está em modo de demonstração. O pedido e o estoque serão registrados, mas nenhuma cobrança real será feita.</p>
+                <fieldset><legend>Seus dados</legend><label>Nome completo<input name="nome" autocomplete="name" maxlength="120" required></label><label>E-mail<input type="email" name="email" autocomplete="email" maxlength="190" required></label></fieldset>
+                <fieldset><legend>OpÃ§Ã£o de entrega e retirada</legend><label class="pagamento-opcao"><input type="radio" name="forma_entrega" value="retirada" checked required><span>Retirada na loja<small>DisponÃ­vel para este projeto demonstrativo.</small></span></label></fieldset>
+                <p class="pagamento-nota">Esta loja estÃ¡ em modo de demonstraÃ§Ã£o. O pedido e o estoque serÃ£o registrados, mas nenhuma cobranÃ§a real serÃ¡ feita.</p>
                 <button class="botao-finalizar-pedido" type="submit">Confirmar pedido <span aria-hidden="true">&#8594;</span></button>
             </form>
-            <aside class="pagamento-resumo"><span>SEU PEDIDO</span><?php foreach ($itensCheckout as $itemCheckout): ?><p><span><?= escaparPagamento($itemCheckout["nome"]) ?> · <?= escaparPagamento($itemCheckout["sigla"]) ?> × <?= (int) $itemCheckout["quantidade"] ?></span><strong>R$ <?= number_format((float) $itemCheckout["preco"] * (int) $itemCheckout["quantidade"], 2, ",", ".") ?></strong></p><?php endforeach; ?><div class="pagamento-total"><span>Total</span><strong>R$ <?= number_format($totalCheckout / 100, 2, ",", ".") ?></strong></div><a href="./carrinho.php">Voltar ao carrinho</a></aside>
+            <aside class="pagamento-resumo"><span>SEU PEDIDO</span><?php foreach ($itensCheckout as $itemCheckout): ?><p><span><?= escaparPagamento($itemCheckout["nome"]) ?> Â· <?= escaparPagamento($itemCheckout["sigla"]) ?> Ã— <?= (int) $itemCheckout["quantidade"] ?></span><strong>R$ <?= number_format((float) $itemCheckout["preco"] * (int) $itemCheckout["quantidade"], 2, ",", ".") ?></strong></p><?php endforeach; ?><div class="pagamento-total"><span>Total</span><strong>R$ <?= number_format($totalCheckout / 100, 2, ",", ".") ?></strong></div><a href="./carrinho.php">Voltar ao carrinho</a></aside>
         </div>
     <?php else: ?>
-        <section class="carrinho-vazio"><h2>Seu carrinho está vazio</h2><p>Adicione produtos antes de ir para o pagamento.</p><a href="./catalogo.php">Explorar coleção <span aria-hidden="true">&#8599;</span></a></section>
+        <section class="carrinho-vazio"><h2>Seu carrinho estÃ¡ vazio</h2><p>Adicione produtos antes de ir para o pagamento.</p><a href="./catalogo.php">Explorar coleÃ§Ã£o <span aria-hidden="true">&#8599;</span></a></section>
     <?php endif; ?>
 </main>
 <?php require __DIR__ . "/view/footer.php"; ?>

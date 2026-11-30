@@ -43,7 +43,7 @@ function escaparCatalogo($valor)
     <meta name="description" content="Conheça a coleção Lewis: peças de alfaiataria e estilo para todos.">
     <title>LEWIS | Catálogo</title>
     <link rel="stylesheet" href="./css/header.css">
-    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/catalogo.css">
     <link rel="stylesheet" href="./css/footer.css">
     <link rel="stylesheet" href="./css/motion.css">
 </head>

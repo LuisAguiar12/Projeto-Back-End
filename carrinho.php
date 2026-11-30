@@ -159,7 +159,6 @@ $stmtItens->close();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Carrinho | LEWIS</title>
     <link rel="stylesheet" href="./css/header.css">
-    <link rel="stylesheet" href="./css/style.css">
     <link rel="stylesheet" href="./css/footer.css">
     <link rel="stylesheet" href="./css/produto-favoritos.css">
     <link rel="stylesheet" href="./css/motion.css">
@@ -232,7 +231,7 @@ $stmtItens->close();
                 <span class="carrinho-vazio-icone" aria-hidden="true">&#8212;</span>
                 <h2>Seu carrinho est&aacute; vazio</h2>
                 <p>Encontre uma pe&ccedil;a que combine com a sua pr&oacute;xima hist&oacute;ria.</p>
-                <a href="./catalogo.php">Explorar cole&ccedil;&atilde;o <span aria-hidden="true">&#8599;</span></a>
+                <a class="botao-voltar-catalogo" href="./catalogo.php">Explorar cat&aacute;logo</a>
             </section>
         <?php endif; ?>
     </main>

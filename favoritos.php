@@ -12,13 +12,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $tokenEnviado = $_POST["token_favoritos"] ?? "";
     if (!is_string($tokenEnviado) || !hash_equals($tokenFavoritos, $tokenEnviado)) {
         http_response_code(403);
-        $mensagemErro = "Não foi possível confirmar esta ação. Atualize a página e tente novamente.";
+        $mensagemErro = "NÃ£o foi possÃ­vel confirmar esta aÃ§Ã£o. Atualize a pÃ¡gina e tente novamente.";
     } else {
         $acao = $_POST["acao"] ?? "";
         $idProduto = filter_var($_POST["id_produto"] ?? null, FILTER_VALIDATE_INT);
         if (!is_string($acao) || !isset($produtosPorId[$idProduto])) {
             http_response_code(400);
-            $mensagemErro = "Não foi possível atualizar seus favoritos.";
+            $mensagemErro = "NÃ£o foi possÃ­vel atualizar seus favoritos.";
         } elseif ($acao === "alternar") {
             if (in_array($idProduto, $idsFavoritos, true)) {
                 $idsFavoritos = array_values(array_diff($idsFavoritos, [$idProduto]));
@@ -29,7 +29,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $idsFavoritos = array_values(array_diff($idsFavoritos, [$idProduto]));
         } else {
             http_response_code(400);
-            $mensagemErro = "Ação de favorito inválida.";
+            $mensagemErro = "AÃ§Ã£o de favorito invÃ¡lida.";
         }
 
         if ($mensagemErro === "") {
@@ -64,7 +64,6 @@ function escaparFavoritos($valor)
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Favoritos | LEWIS</title>
     <link rel="stylesheet" href="./css/header.css">
-    <link rel="stylesheet" href="./css/style.css">
     <link rel="stylesheet" href="./css/footer.css">
     <link rel="stylesheet" href="./css/produto-favoritos.css">
     <link rel="stylesheet" href="./css/motion.css">
@@ -75,7 +74,7 @@ function escaparFavoritos($valor)
 
     <main class="favoritos-pagina">
         <h1 data-reveal>Favoritos</h1>
-        <p class="favoritos-introducao">As peças que você guardou para ver depois.</p>
+        <p class="favoritos-introducao">As peÃ§as que vocÃª guardou para ver depois.</p>
 
         <?php if ($mensagemErro !== ""): ?>
             <p class="favoritos-erro" role="alert"><?= escaparFavoritos($mensagemErro) ?></p>
@@ -107,15 +106,15 @@ function escaparFavoritos($valor)
                             <input type="hidden" name="acao" value="remover">
                             <input type="hidden" name="id_produto" value="<?= (int) $produto->id_produto ?>">
                             <input type="hidden" name="return_to" value="./favoritos.php">
-                            <button type="submit" aria-label="Remover <?= escaparFavoritos($produto->nome) ?> dos favoritos">×</button>
+                            <button type="submit" aria-label="Remover <?= escaparFavoritos($produto->nome) ?> dos favoritos">Ã—</button>
                         </form>
                     </article>
                 <?php endforeach; ?>
             </div>
         <?php else: ?>
             <section class="favoritos-vazio">
-                <p>Você ainda não adicionou produtos aos favoritos.</p>
-                <a class="botao-voltar-catalogo" href="./catalogo.php">Explorar catálogo</a>
+                <p>VocÃª ainda nÃ£o adicionou produtos aos favoritos.</p>
+                <a class="botao-voltar-catalogo" href="./catalogo.php">Explorar catÃ¡logo</a>
             </section>
         <?php endif; ?>
     </main>

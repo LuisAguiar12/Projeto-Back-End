@@ -984,6 +984,7 @@ a:focus-visible {
     min-height: 48px;
     padding: 0 18px;
     border: 1px solid rgba(214, 183, 122, .56);
+    border-radius: 6px;
     color: #f3eee6;
     font: 500 11px var(--fonte-sans);
     letter-spacing: .15em;
