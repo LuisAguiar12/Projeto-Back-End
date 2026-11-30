@@ -11,13 +11,13 @@
         <header>
             <input type="search" placeholder=" Buscar Produtos" >
         </header>
-        <div class="info">
-            <img src="/image/admin.png" alt="">
-            <div class="nomes">
-                <h1>Maria Clara</h1>
-                <h2>Administrador </h2>
+        <a src="view/editar-perfil.php" class="info">
+            <img src="/image/admin.png" alt=""href="view/editar-perfil.php" >
+            <div  class="nomes">
+                <a href="./view/editar-perfil.php">Maria Clara</a>
+                <a href="editar-perfil.php">Administrador </a>
             </div>
-        </div>
+        </a>
     </div>
     
 </body>
