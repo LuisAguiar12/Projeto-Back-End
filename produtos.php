@@ -1,25 +1,43 @@
 <?php
+
 require "data/conexao.php";
+
 $sql = "SELECT
     produtos.id_produto,
     produtos.nome,
     produtos.preco,
     categorias.nome AS categoria,
     generos.nome AS genero,
-    SUM(estoque.quantidade) AS estoque_total
+    SUM(estoque.quantidade) AS estoque_total,
+    produtos_imagens.url_imagem AS imagem
+
 FROM produtos
+
 INNER JOIN categorias
     ON produtos.id_categoria = categorias.id_categoria
+
 INNER JOIN generos
     ON produtos.id_genero = generos.id_genero
+
 INNER JOIN estoque
     ON produtos.id_produto = estoque.id_produto
+
+LEFT JOIN produtos_imagens
+    ON produtos.id_produto = produtos_imagens.id_produto
+
 GROUP BY
     produtos.id_produto,
     produtos.nome,
+    produtos.preco,
     categorias.nome,
-    generos.nome;";
+    generos.nome,
+    produtos_imagens.url_imagem";
+
 $resultado = $conn->query($sql);
+
+if (!$resultado) {
+    die("Erro na consulta: " . $conn->error);
+}
 
 ?>
 
@@ -34,6 +52,7 @@ $resultado = $conn->query($sql);
     <link rel="stylesheet" href="./css/pedidos.css">
     <link rel="stylesheet" href="./css/produtos.css">
     <link rel="stylesheet" href="css/modal-produto.css">
+    <link rel="shortcut icon" href="./image/icon.png" type="image/x-icon">
 </head>
 
 <body>
@@ -118,15 +137,52 @@ $resultado = $conn->query($sql);
                     <tbody>
                         <?php while ($produto = $resultado->fetch_object()): ?>
 
-                            <tr data-status="entregue">
-                                <td><img src="<?= $produto -> nome ?>" alt="" class="imgTable"></td>
-                                <td class="cliente"><?= $produto -> nome ?></td>
-                                <td class="data"><?= $produto -> categoria ?></td>
-                                <td class="data"><?= $produto -> genero ?></td>
-                                <td class="data"><?= $produto -> preco ?></td>
-                                <td class="data"><?= $produto -> estoque_total ?></td>
-                                <td><span class="status entregue">ativo</span></td>
-                                <td><button class="acao" type="button" class="btn-acao" onclick="abrirModal()">•••</button></td>
+                            <tr data-status="ativo">
+
+                                <td>
+                                    <?php if (!empty($produto->imagem)): ?>
+                                        <img
+                                            src="<?= htmlspecialchars($produto->imagem) ?>"
+                                            alt="<?= htmlspecialchars($produto->nome) ?>"
+                                            class="imgTable">
+                                    <?php else: ?>
+                                        <span>Sem imagem</span>
+                                    <?php endif; ?>
+                                </td>
+
+                                <td class="cliente">
+                                    <?= htmlspecialchars($produto->nome) ?>
+                                </td>
+
+                                <td class="data">
+                                    <?= htmlspecialchars($produto->categoria) ?>
+                                </td>
+
+                                <td class="data">
+                                    <?= htmlspecialchars($produto->genero) ?>
+                                </td>
+
+                                <td class="data">
+                                    R$ <?= number_format($produto->preco, 2, ',', '.') ?>
+                                </td>
+
+                                <td class="data">
+                                    <?= $produto->estoque_total ?>
+                                </td>
+
+                                <td>
+                                    <span>Ativo</span>
+                                </td>
+
+                                <td>
+                                    <button
+                                        class="acao btn-acao"
+                                        type="button"
+                                        onclick="abrirModal()">
+                                        •••
+                                    </button>
+                                </td>
+
                             </tr>
 
                         <?php endwhile; ?>
@@ -157,7 +213,7 @@ $resultado = $conn->query($sql);
 
                 <h2>Nome do produto</h2>
 
-                <h1 class="preco">R$ 500,00</h1>
+                <h1 class="precoM">R$ 500,00</h1>
 
                 <h3>Estoque: 30</h3>
 

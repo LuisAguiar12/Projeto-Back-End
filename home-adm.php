@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="./css/header-adm.css">
     <link rel="stylesheet" href="./css/menu-lateral.css">
     <link rel="stylesheet" href="./css/tela-inicial.css">
+    <link rel="shortcut icon" href="./image/icon.png" type="image/x-icon">
 </head>
 <body>
     <?php include 'view/header-adm.php';?>

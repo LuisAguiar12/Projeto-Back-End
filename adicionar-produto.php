@@ -194,6 +194,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     <!-- CSS da página -->
     <link rel="stylesheet" href="./css/editar-produto.css">
+    <link rel="shortcut icon" href="./image/icon.png" type="image/x-icon">
 </head>
 
 <body>

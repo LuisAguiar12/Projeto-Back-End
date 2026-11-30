@@ -14,7 +14,6 @@
 .imgTable{
     height: 50px;
     width: 50px;
-    border: #000 solid 1px;
 }
 
 
@@ -167,7 +166,7 @@ body {
     width: 100%;
     overflow-x: auto;
     border-radius: 8px;
-    max-height: 350px;
+    max-height: 320px;
 }
 
 .tabela {

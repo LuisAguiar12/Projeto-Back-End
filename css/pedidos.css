@@ -75,6 +75,7 @@ body {
     width: 100%;
     overflow-x: auto;
     border-radius: 8px;
+    max-height: 380px;
 }
 
 .tabela {

@@ -90,6 +90,7 @@ $resultado = $stmt->get_result();
     <link rel="stylesheet" href="/css/header-adm.css">
     <link rel="stylesheet" href="/css/estoque.css">
     <link rel="stylesheet" href="/css/modal-produto.css">
+    <link rel="shortcut icon" href="./image/icon.png" type="image/x-icon">
 </head>
 
 <body>
@@ -319,7 +320,7 @@ $resultado = $stmt->get_result();
 
                 <h2 id="modalNome">Nome do produto</h2>
 
-                <h1 class="preco" id="modalPreco">R$ 0,00</h1>
+                <h1 class="precoM" id="modalPreco">R$ 0,00</h1>
 
                 <h3>
                     Estoque total:

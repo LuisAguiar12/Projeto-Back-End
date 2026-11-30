@@ -1,3 +1,23 @@
+<?php
+require "data/conexao.php";
+$sql = "SELECT
+    clientes.id_cliente,
+    clientes.nome,
+    clientes.email,
+    clientes.telefone,
+    COUNT(pedidos.id_pedido) AS total_compras
+FROM clientes
+LEFT JOIN pedidos
+    ON clientes.id_cliente = pedidos.id_cliente
+GROUP BY
+    clientes.id_cliente,
+    clientes.nome,
+    clientes.email,
+    clientes.telefone";
+$resultado = $conn->query($sql);
+
+?>
+
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -7,6 +27,7 @@
     <link rel="stylesheet" href="./css/menu-lateral.css">
     <link rel="stylesheet" href="./css/header-adm.css">
     <link rel="stylesheet" href="./css/clientes.css">
+    <link rel="shortcut icon" href="./image/icon.png" type="image/x-icon">
 </head>
 <body>
     <?php include 'view/header-adm.php';?>
@@ -40,23 +61,18 @@
                     </thead>
     
                     <tbody>
-    
-                        <tr data-status="entregue">
-                            <td>1</td>
-                            <td class="cliente">Jonas Marcos</td>
-                            <td class="data">jonasmarcos@email.com</td>
-                            <td>(11) 99999-9999</td>
-                            <td class="preco">20</td>
-                            <td><button class="acao">•••</button></td>
-                        </tr>
-                        <tr data-status="entregue">
-                            <td>1</td>
-                            <td class="cliente">Jonas Marcos</td>
-                            <td class="data">jonasmarcos@email.com</td>
-                            <td>(11) 99999-9999</td>
-                            <td class="preco">20</td>
-                            <td><button class="acao">•••</button></td>
-                        </tr>
+                        <?php while ($cliente = $resultado->fetch_object()): ?>
+
+                            <tr data-status="entregue">
+                                <td><?= $cliente -> id_cliente ?></td>
+                                <td class="cliente"><?= $cliente -> nome ?></td>
+                                <td class="data"><?= $cliente -> email ?></td>
+                                <td class="data"><?= $cliente -> telefone ?></td>
+                                <td class="data"><?= $cliente -> total_compras ?></td>
+                                <td><button class="acao" type="button" class="btn-acao" onclick="abrirModal()">•••</button></td>
+                            </tr>
+
+                        <?php endwhile; ?>
                         
                     </main>
     </section>
