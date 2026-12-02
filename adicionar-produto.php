@@ -179,7 +179,25 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 
 ?>
+<?php
 
+session_start();
+
+if (!isset($_SESSION["id_cliente"])) {
+
+    header("Location: login.php");
+    exit();
+
+}
+
+if ($_SESSION["tipo_usuario"] !== "Administrador") {
+
+    header("Location: home-adm.php");
+    exit();
+
+}
+
+?>
 <!DOCTYPE html>
 <html lang="pt-br">
 

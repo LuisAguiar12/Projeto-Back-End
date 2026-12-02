@@ -1,33 +1,57 @@
-
 <?php
-    session_start();
-    
-    $mensagem_erro = "";
 
-    if($_SERVER["REQUEST_METHOD"] === "POST"){
-        $email = trim($_POST["email"]);
-        $senha = trim($_POST["senha"]);
+session_start();
 
-        $sql = "SELECT * FROM usuarios WHERE email = ? AND senha = ?";
+require_once "./data/conexao.php";
 
-        $stmt = $conn->prepare($sql);
-        $stmt ->bind_param("ss", $email, $senha);
-        $stmt->execute();
-        $resultado = $stmt->get_result();
-        $usuario = $resultado->fetch_object();
-        if($usuario){
-            $_SESSION["usuario_id"] = $usuario ->id;
-            $_SESSION["usuario_nome"] = $usuario ->nome;
-            $_SESSION["tipo_usuário"] = $usuario ->tipo;
+$mensagem_erro = "";
 
-            header("Location: /produtos.php");
-            exit;
-            }
-            else{
-            $mensagem_erro = "Credencais Invalidas";
-        };
-    };
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
+    $email = trim($_POST["email"]);
+    $senha = trim($_POST["senha"]);
+
+    // Busca o cliente pelo e-mail e senha
+    $sql = "SELECT * FROM clientes WHERE email = ? AND senha = ?";
+
+    $stmt = $conn->prepare($sql);
+
+    $stmt->bind_param("ss", $email, $senha);
+
+    $stmt->execute();
+
+    $resultado = $stmt->get_result();
+
+    if ($resultado->num_rows > 0) {
+
+    $cliente = $resultado->fetch_assoc();
+
+    session_regenerate_id(true);
+
+    $_SESSION["id_cliente"] = $cliente["id_cliente"];
+    $_SESSION["nome"] = $cliente["nome"];
+    $_SESSION["email"] = $cliente["email"];
+    $_SESSION["tipo_usuario"] = $cliente["tipo_usuário"];
+
+    // Verifica o tipo de usuário
+    if ($cliente["tipo_usuário"] === "Administrador") {
+
+        header("Location: home-adm.php");
+        exit();
+
+    } else {
+
+        header("Location: home.php");
+        exit();
+
+    }
+
+} else {
+
+    $mensagem_erro = "E-mail ou senha incorretos!";
+
+}
+}
 ?>
 
 
@@ -45,7 +69,11 @@
 </head>
 
 <body>
-
+<?php if (!empty($mensagem_erro)): ?>
+    <p class="erro">
+        <?= htmlspecialchars($mensagem_erro) ?>
+    </p>
+<?php endif; ?>
     <main class="container-login">
         <a href="home.php"><img src="image/icon-back.png" alt="" class="back"></a>
 
@@ -61,28 +89,20 @@
         <section class="lado-direito">
 
 
-            <form class="formulario">
+            <form class="formulario" method="POST" action="login.php">
 
                 <!-- CAMPO EMAIL -->
                 <div class="grupo-input">
                     <label for="email">E-mail</label>
 
-                    <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        placeholder="SeuEmail@gmail.com">
+                    <input type="email" id="email" name="email" placeholder="SeuEmail@gmail.com">
                 </div>
 
                 <!-- CAMPO SENHA -->
                 <div class="grupo-input">
                     <label for="senha">Senha</label>
 
-                    <input
-                        type="password"
-                        id="senha"
-                        name="senha"
-                        placeholder="Sua senha">
+                    <input type="password" id="senha" name="senha" placeholder="Sua senha">
                 </div>
 
                 <!-- ESQUECEU A SENHA -->
@@ -92,8 +112,7 @@
 
                 <!-- BOTÃO ENTRAR -->
                 <button type="submit" class="btn-entrar">
-
-                    <a href="home-adm.php">ssssss</a>Entrar
+                    Entrar
                 </button>
 
                 <!-- CADASTRO -->

@@ -16,7 +16,7 @@
    <div class="dashboard">     
 
     <section >
-        <h1>Olá, <span>Maria!</span></h1>
+        <h1>Olá, <span><?= htmlspecialchars($_SESSION["nome"] ?? "Administrador") ?>!</span></h1>
         <p>Aqui está um resumo da sua loja.</p>
     </section>
 

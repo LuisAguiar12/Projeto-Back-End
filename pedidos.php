@@ -90,7 +90,25 @@ if ($filtro != "todos" && isset($status_permitidos[$filtro])) {
     $resultado = $conn->query($sql);
 }
 ?>
+<?php
 
+session_start();
+
+if (!isset($_SESSION["id_cliente"])) {
+
+    header("Location: login.php");
+    exit();
+
+}
+
+if ($_SESSION["tipo_usuario"] !== "Administrador") {
+
+    header("Location: home-adm.php");
+    exit();
+
+}
+
+?>
 <!DOCTYPE html>
 <html lang="pt-br">
 
@@ -283,7 +301,7 @@ if ($filtro != "todos" && isset($status_permitidos[$filtro])) {
 
             <h1 id="modalNumero">Pedido #0</h1>
 
-            <h2 class="preco" id="modalPreco">
+            <h2 class="precom" id="modalPreco">
                 R$ 0,00
             </h2>
 

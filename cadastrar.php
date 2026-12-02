@@ -31,6 +31,15 @@
 
                 <!-- CAMPO EMAIL -->
                 <div class="grupo-input">
+                    <label for="senha">Nome de Usuario</label>
+
+                    <input
+                        type="password"
+                        id="senha"
+                        name="senha"
+                        placeholder="Seu Nome">
+                </div>
+                <div class="grupo-input">
                     <label for="email">E-mail</label>
 
                     <input
@@ -49,6 +58,15 @@
                         id="senha"
                         name="senha"
                         placeholder="Sua senha">
+                </div>
+                <div class="grupo-input">
+                    <label for="senha">Telefone</label>
+
+                    <input
+                        type="tel"
+                        id="telefone"
+                        name="telefone"
+                        placeholder="(xx)xxxx-xxxx">
                 </div>
 
                 <!-- BOTÃO ENTRAR -->
