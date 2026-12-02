@@ -1,0 +1,1391 @@
+:root {
+    --curva-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+    --curva-cortina: cubic-bezier(0.77, 0, 0.175, 1);
+    --curva-seda: cubic-bezier(0.22, 1, 0.36, 1);
+    --duracao-motion: 460ms;
+}
+
+/* ---------------- Cortina de transição entre páginas ---------------- */
+
+.lewis-preloader {
+    position: fixed;
+    z-index: 1500;
+    inset: 0;
+    display: grid;
+    overflow: hidden;
+    place-items: center;
+    background: #090807;
+    color: #f3eee6;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    clip-path: inset(0 0 100% 0);
+    transition: opacity 620ms var(--curva-editorial), clip-path 760ms var(--curva-cortina), visibility 0s linear 760ms;
+}
+
+.lewis-preloader::before {
+    position: absolute;
+    inset: -18%;
+    background: radial-gradient(ellipse at 50% 52%, rgba(214, 183, 122, 0.13), transparent 54%);
+    content: "";
+    animation: lewis-preloader-luz 3.2s ease-in-out infinite alternate;
+}
+
+.lewis-preloader-ativo .lewis-preloader {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    clip-path: inset(0);
+    transition-delay: 0s;
+}
+
+.lewis-preloader.is-saindo {
+    opacity: 0;
+    pointer-events: none;
+    clip-path: inset(0 0 100% 0);
+}
+
+.lewis-preloader-conteudo {
+    position: relative;
+    width: min(310px, calc(100vw - 64px));
+    transform: translate3d(0, 0, 0);
+    animation: lewis-preloader-marca 900ms var(--curva-editorial) both;
+}
+
+.lewis-preloader-cabecalho {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.lewis-preloader-marca {
+    color: #f3eee6;
+    font: 400 clamp(25px, 5vw, 34px)/1 var(--fonte-serif, Georgia, serif);
+    letter-spacing: 0.34em;
+    text-indent: 0.34em;
+}
+
+.lewis-preloader-contador {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+    color: #d6b77a;
+    font: 400 18px/1 var(--fonte-serif, Georgia, serif);
+    font-variant-numeric: tabular-nums;
+}
+
+.lewis-preloader-contador small {
+    font: 500 9px/1 Arial, sans-serif;
+    letter-spacing: 0.12em;
+}
+
+.lewis-preloader-trilho {
+    position: relative;
+    height: 1px;
+    margin-top: 27px;
+    background: rgba(243, 238, 230, 0.18);
+}
+
+.lewis-preloader-trilho span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--preloader-progresso, 0%);
+    background: linear-gradient(90deg, #8c6f3a, #d6b77a);
+    box-shadow: 0 0 12px rgba(214, 183, 122, 0.48);
+    transition: width 180ms linear;
+}
+
+.lewis-preloader-legenda {
+    display: block;
+    margin-top: 14px;
+    color: rgba(243, 238, 230, 0.56);
+    font: 500 8px/1.4 Arial, sans-serif;
+    letter-spacing: 0.22em;
+}
+
+@keyframes lewis-preloader-luz {
+    from { transform: scale(0.94); opacity: 0.55; }
+    to { transform: scale(1.06); opacity: 1; }
+}
+
+@keyframes lewis-preloader-marca {
+    from { opacity: 0; transform: translate3d(0, 14px, 0); filter: blur(4px); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+}
+
+.lewis-cortina-pagina {
+    position: fixed;
+    z-index: 1200;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: #090807;
+    pointer-events: none;
+    transform: scaleY(0);
+    transform-origin: bottom center;
+    will-change: transform;
+}
+
+.lewis-cortina-pagina::before {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 45%, rgba(214, 183, 122, 0.12), transparent 58%);
+    content: "";
+    opacity: 0;
+    transition: opacity 320ms ease;
+}
+
+.lewis-cortina-marca {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    color: #d6b77a;
+    font: 400 clamp(22px, 3vw, 34px)/1 var(--fonte-serif, Georgia, serif);
+    letter-spacing: 0.38em;
+    text-indent: 0.38em;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    transition: opacity 280ms var(--curva-editorial), transform 360ms var(--curva-editorial);
+}
+
+.lewis-cortina-marca i {
+    display: block;
+    width: 56px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #d6b77a, transparent);
+    transform: scaleX(0);
+    transition: transform 420ms var(--curva-editorial) 60ms;
+}
+
+.lewis-cortina-pagina.is-cobrindo {
+    pointer-events: all;
+    transform: scaleY(1);
+    transform-origin: bottom center;
+    transition: transform 440ms var(--curva-cortina);
+}
+
+.lewis-cortina-pagina.is-cobrindo::before {
+    opacity: 1;
+}
+
+.lewis-cortina-pagina.is-cobrindo .lewis-cortina-marca {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+.lewis-cortina-pagina.is-cobrindo .lewis-cortina-marca i {
+    transform: scaleX(1);
+}
+
+.lewis-cortina-pagina.is-pronta {
+    transform: scaleY(1);
+    transform-origin: top center;
+}
+
+.lewis-cortina-pagina.is-revelando {
+    transform: scaleY(0);
+    transform-origin: top center;
+    transition: transform 640ms var(--curva-cortina);
+}
+
+.lewis-cortina-pagina.is-revelando .lewis-cortina-marca {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+    transition-duration: 220ms;
+}
+
+/* ---------------- Atmosfera Canvas (seda e poeira dourada) ---------------- */
+
+.lewis-atmosfera {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.92;
+}
+
+.hero .lewis-atmosfera {
+    z-index: 1;
+}
+
+.editorial-destaque .lewis-atmosfera {
+    z-index: 0;
+}
+
+.site-footer .lewis-atmosfera {
+    z-index: 0;
+}
+
+/* ---------------- Barra de progresso editorial ---------------- */
+
+.progresso {
+    position: fixed;
+    z-index: 80;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, #8c6f3a 0%, #d6b77a 70%, #fff3d6 100%);
+    transform: scaleX(var(--p, 0));
+    transform-origin: left center;
+    pointer-events: none;
+    will-change: transform;
+}
+
+.progresso::after {
+    position: absolute;
+    top: -1px;
+    right: 0;
+    width: 24px;
+    height: 4px;
+    background: radial-gradient(circle, rgba(255, 243, 214, 0.95), transparent 72%);
+    content: "";
+    opacity: clamp(0, calc(var(--p, 0) * 12), 1);
+}
+
+/* ---------------- Revelações base e cascata ---------------- */
+
+.motion-ready .reveal,
+.motion-ready .reveal-up,
+.motion-ready .reveal-fade,
+.motion-ready .motion-reveal {
+    opacity: 0;
+    transition:
+        opacity 820ms var(--curva-editorial),
+        translate 820ms var(--curva-editorial),
+        filter 820ms var(--curva-editorial);
+    transition-delay: var(--reveal-delay, var(--motion-delay, 0ms));
+    will-change: transform, opacity;
+}
+
+.motion-ready .reveal,
+.motion-ready .reveal-up,
+.motion-ready .motion-reveal {
+    translate: 0 28px;
+}
+
+.motion-ready .reveal-fade {
+    translate: 0 0;
+}
+
+.motion-ready .reveal.is-visible,
+.motion-ready .reveal.visivel,
+.motion-ready .reveal-up.is-visible,
+.motion-ready .reveal-fade.is-visible,
+.motion-ready .motion-reveal.is-visible {
+    opacity: 1;
+    translate: 0 0;
+}
+
+/* ---------------- Tipografia mascarada linha a linha / palavra ---------------- */
+
+[data-reveal] {
+    overflow: hidden;
+}
+
+.reveal-line,
+[data-reveal] .linha {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+}
+
+.reveal-line>[data-reveal-inner],
+[data-reveal] .linha>span {
+    display: block;
+    opacity: 0;
+    transform: translate3d(0, 112%, 0) rotateX(9deg);
+    transform-origin: left bottom;
+    transition:
+        transform 1050ms var(--curva-editorial) calc(var(--reveal-delay, 0) * 95ms),
+        opacity 760ms var(--curva-seda) calc(var(--reveal-delay, 0) * 95ms),
+        filter 900ms var(--curva-editorial) calc(var(--reveal-delay, 0) * 95ms);
+    filter: blur(2.5px);
+    will-change: transform, opacity, filter;
+}
+
+.is-visible .reveal-line>[data-reveal-inner],
+.is-visible.reveal-line>[data-reveal-inner],
+[data-reveal].is-visible .linha>span {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateX(0deg);
+    filter: blur(0);
+}
+
+/* Títulos simples marcados com data-reveal sem .linha */
+.motion-ready .lewis-titulo-mascara {
+    display: block;
+    overflow: hidden;
+}
+
+.motion-ready .lewis-titulo-mascara>span {
+    display: block;
+    opacity: 0;
+    transform: translate3d(0, 108%, 0);
+    transition:
+        transform 920ms var(--curva-editorial) var(--reveal-delay, 0ms),
+        opacity 720ms var(--curva-seda) var(--reveal-delay, 0ms);
+    will-change: transform, opacity;
+}
+
+.motion-ready [data-reveal].is-visible .lewis-titulo-mascara>span {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+/* ---------------- Hero: entrada cinematográfica ---------------- */
+
+.motion-ready .hero-imagem {
+    opacity: 0;
+    filter: blur(5px) brightness(0.84);
+    transform: scale(1.1) translate3d(var(--hero-mx, 0px), var(--hero-my, 0px), 0);
+    transition:
+        opacity 1200ms var(--curva-seda),
+        filter 1500ms var(--curva-editorial),
+        transform 1700ms var(--curva-editorial);
+    will-change: transform, opacity, filter;
+}
+
+.motion-ready .hero.is-animated .hero-imagem {
+    opacity: 1;
+    filter: blur(0) brightness(1);
+    transform: scale(1.02) translate3d(var(--hero-mx, 0px), var(--hero-my, 0px), 0);
+}
+
+.motion-ready .hero.is-interagindo .hero-imagem {
+    transition: transform 520ms var(--curva-seda), opacity 1200ms var(--curva-seda), filter 1500ms var(--curva-editorial);
+}
+
+.motion-ready .hero-filete {
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 1100ms var(--curva-editorial) 120ms;
+}
+
+.motion-ready .hero.is-animated .hero-filete {
+    transform: scaleX(1);
+}
+
+.motion-ready .hero p,
+.motion-ready .hero .botao-colecao,
+.motion-ready .hero-rolar {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+    transition:
+        opacity 950ms var(--curva-editorial),
+        transform 950ms var(--curva-editorial);
+}
+
+.motion-ready .hero.is-animated p {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition-delay: 320ms;
+}
+
+.motion-ready .hero.is-animated .botao-colecao {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition-delay: 440ms;
+}
+
+.motion-ready .hero.is-animated .hero-rolar {
+    opacity: 1;
+    transform: translateX(-50%) translate3d(0, 0, 0);
+    transition-delay: 640ms;
+}
+
+.hero-imagem,
+.hero-filete,
+.hero h1 .linha>span,
+.hero p,
+.botao-colecao,
+.hero-rolar,
+.hero-rolar i {
+    animation: none;
+}
+
+.hero-rolar i {
+    transform-origin: top center;
+    animation: lewis-fio-prumo 2600ms cubic-bezier(0.65, 0, 0.35, 1) 1200ms infinite !important;
+}
+
+@keyframes lewis-fio-prumo {
+    0% {
+        transform: scaleY(0);
+        transform-origin: top center;
+        opacity: 0.2;
+    }
+
+    45% {
+        transform: scaleY(1);
+        transform-origin: top center;
+        opacity: 1;
+    }
+
+    55% {
+        transform: scaleY(1);
+        transform-origin: bottom center;
+        opacity: 1;
+    }
+
+    100% {
+        transform: scaleY(0);
+        transform-origin: bottom center;
+        opacity: 0.2;
+    }
+}
+
+.hero::after {
+    position: absolute;
+    z-index: 2;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(214, 183, 122, 0.62), transparent);
+    content: "";
+    transform: scaleX(0.18);
+    transform-origin: center;
+    transition: transform 1400ms var(--curva-editorial) 420ms;
+}
+
+.hero.is-animated::after {
+    transform: scaleX(1);
+}
+
+/* ---------------- Cabeçalho refinado ---------------- */
+
+.header {
+    transition:
+        height 480ms var(--curva-editorial),
+        box-shadow 480ms var(--curva-seda),
+        border-color 480ms var(--curva-seda),
+        background-color 480ms var(--curva-seda);
+}
+
+.header.is-scrolled {
+    border-bottom-color: rgba(214, 183, 122, 0.22);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+}
+
+.header .header-logo img {
+    transition: transform 560ms var(--curva-editorial), opacity 420ms ease;
+}
+
+.header a img,
+.header-busca-toggle img {
+    transition: transform 420ms var(--curva-editorial), opacity 320ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+    .header-navegacao a:hover img,
+    .header-acoes a:hover img,
+    .header-busca-toggle:hover img {
+        transform: translateY(-2px) scale(1.09);
+    }
+}
+
+.header-navegacao a::after,
+.header-acoes a::after {
+    content: "";
+    transform-origin: center;
+}
+
+.header-acoes a:hover::after,
+.header-navegacao a:hover::after {
+    transform: translateX(-50%) scaleX(1);
+}
+
+.busca-site:not([hidden]) {
+    animation: lewis-painel-busca 420ms var(--curva-editorial) both;
+}
+
+@keyframes lewis-painel-busca {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -12px, 0) scale(0.985);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+.favoritos-contador,
+.carrinho-contador {
+    animation: lewis-selo-pop 460ms var(--curva-editorial) both;
+}
+
+@keyframes lewis-selo-pop {
+    0% {
+        transform: scale(0.4);
+        opacity: 0;
+    }
+
+    65% {
+        transform: scale(1.16);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* ---------------- Cortinas arquitetônicas de imagem ---------------- */
+
+.motion-ready [data-curtain] {
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 1050ms var(--curva-editorial) var(--reveal-delay, 0ms);
+    will-change: clip-path;
+}
+
+.motion-ready [data-curtain].image-visible {
+    clip-path: inset(0% 0 0 0);
+}
+
+.motion-ready [data-curtain]>img {
+    transform: scale(1.14);
+    transition: transform 1350ms var(--curva-editorial) var(--reveal-delay, 0ms), filter 700ms ease;
+}
+
+.motion-ready [data-curtain].image-visible>img {
+    transform: scale(1);
+}
+
+/* Mantém sobra de escala nos cards de coleção para parallax e 3D */
+.motion-ready .card-colecao[data-curtain].image-visible>img {
+    transform: scale(1.08);
+}
+
+/* ---------------- Coleções Home: palavra por palavra, filete e 3D ---------------- */
+
+.colecoes-cabecalho .colecoes-sobretitulo {
+    opacity: 0;
+    letter-spacing: 0.62em;
+    transition: opacity 900ms var(--curva-seda), letter-spacing 1300ms var(--curva-editorial);
+}
+
+.colecoes-cabecalho.is-visible .colecoes-sobretitulo,
+.colecoes-cabecalho.visivel .colecoes-sobretitulo {
+    opacity: 1;
+    letter-spacing: 0.4em;
+}
+
+.colecoes-cabecalho .palavra>span {
+    opacity: 0;
+    transform: translate3d(0, 112%, 0) rotateX(10deg);
+    transition:
+        transform 980ms var(--curva-editorial) calc(var(--w, 0) * 110ms + 80ms),
+        opacity 760ms var(--curva-seda) calc(var(--w, 0) * 110ms + 80ms);
+}
+
+.colecoes-cabecalho.is-visible .palavra>span,
+.colecoes-cabecalho.visivel .palavra>span {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateX(0deg);
+}
+
+.colecoes-cabecalho .colecoes-filete {
+    transform: scaleX(0);
+    transition: transform 1100ms var(--curva-editorial) 360ms;
+}
+
+.colecoes-cabecalho.is-visible .colecoes-filete,
+.colecoes-cabecalho.visivel .colecoes-filete {
+    transform: scaleX(1);
+}
+
+.card-colecao {
+    transform-style: preserve-3d;
+    transition:
+        transform 520ms var(--curva-editorial),
+        box-shadow 520ms var(--curva-editorial),
+        filter 520ms var(--curva-seda),
+        opacity 520ms var(--curva-seda),
+        clip-path 1050ms var(--curva-editorial) var(--reveal-delay, 0ms);
+}
+
+.card-colecao .card-colecao-conteudo {
+    transform: translateZ(20px);
+}
+
+.card-colecao .brilho {
+    transition: opacity 380ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .card-colecao:hover {
+        transform: perspective(1200px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg)) translateY(-4px);
+        box-shadow: 0 28px 64px rgba(18, 12, 7, 0.28);
+    }
+
+    .card-colecao.is-dimmed {
+        opacity: 0.72;
+        filter: brightness(0.86) saturate(0.82);
+    }
+
+    .card-colecao:hover::before {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    .card-colecao:hover::after {
+        opacity: 1;
+    }
+
+    .card-colecao:hover .brilho {
+        opacity: 1;
+    }
+
+    .card-colecao:hover .card-colecao-titulo {
+        transform: translateY(-4px);
+        letter-spacing: 0.09em;
+    }
+
+    .card-colecao:hover .card-colecao-link::after {
+        transform: scaleX(1);
+        transform-origin: left;
+    }
+
+    .card-colecao:hover .card-colecao-link span {
+        transform: translateX(6px);
+    }
+}
+
+/* ---------------- Benefícios Home ---------------- */
+
+.beneficio {
+    transition: background-color 420ms ease, transform 480ms var(--curva-editorial), opacity 700ms var(--curva-editorial), translate 700ms var(--curva-editorial);
+}
+
+.beneficio::before,
+.beneficio:last-child::after {
+    transform: scaleY(0);
+}
+
+.beneficio.is-visible::before,
+.beneficio.is-visible:last-child::after,
+.beneficio.visivel::before,
+.beneficio.visivel:last-child::after {
+    transform: scaleY(1);
+}
+
+.beneficio::after {
+    position: absolute;
+    right: 18%;
+    bottom: 0;
+    left: 18%;
+    height: 1px;
+    background: var(--dourado, #d6b77a);
+    content: "";
+    transform: scaleX(0);
+    transition: transform 520ms var(--curva-editorial);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .beneficio:hover {
+        transform: translateY(-5px);
+        background: rgba(214, 183, 122, 0.08);
+    }
+
+    .beneficio:hover img {
+        transform: translateY(-4px) scale(1.14);
+    }
+
+    .beneficio:hover::after {
+        transform: scaleX(1);
+    }
+}
+
+/* ---------------- Carrossel Editorial Home ---------------- */
+
+.editorial-foto img {
+    translate: 0 var(--scroll-parallax, 0px);
+    transform: translate3d(calc(var(--pointer-x, 0px) * 0.55), calc(var(--pointer-y, 0px) * 0.55), 0) scale(1.045);
+    transition:
+        transform 1250ms var(--curva-editorial),
+        opacity 620ms var(--curva-seda),
+        filter 780ms var(--curva-seda);
+    will-change: transform, opacity, filter, translate;
+}
+
+.editorial-foto.is-trocando img,
+.editorial-foto img.is-changing {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translate3d(0, 14px, 0) scale(1.09);
+    transition-duration: 520ms;
+}
+
+.editorial-destaque.is-saindo .editorial-texto>* {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0);
+    filter: blur(2px);
+    transition: opacity 380ms var(--curva-seda), transform 420ms var(--curva-seda), filter 380ms ease;
+}
+
+.editorial-destaque.is-saindo .editorial-numero {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0);
+    transition: opacity 360ms ease, transform 420ms var(--curva-seda);
+}
+
+.editorial-destaque.is-entering .editorial-foto img {
+    animation: lewis-editorial-foto-entra 1150ms var(--curva-editorial) both;
+}
+
+.editorial-destaque.is-entering .editorial-texto>* {
+    animation: lewis-editorial-texto-entra 880ms var(--curva-editorial) both;
+}
+
+.editorial-destaque.is-entering .editorial-texto>*:nth-child(1) {
+    animation-delay: 40ms;
+}
+
+.editorial-destaque.is-entering .editorial-texto>*:nth-child(2) {
+    animation-delay: 90ms;
+}
+
+.editorial-destaque.is-entering .editorial-texto>*:nth-child(3) {
+    animation-delay: 160ms;
+}
+
+.editorial-destaque.is-entering .editorial-texto>*:nth-child(4) {
+    animation-delay: 220ms;
+}
+
+.editorial-destaque.is-entering .editorial-texto>*:nth-child(5) {
+    animation-delay: 280ms;
+}
+
+.editorial-destaque.is-entering .editorial-numero {
+    animation: lewis-editorial-numero-entra 980ms var(--curva-editorial) both;
+}
+
+@keyframes lewis-editorial-foto-entra {
+    from {
+        opacity: 0.25;
+        filter: blur(5px);
+        transform: scale(1.11) translate3d(0, 14px, 0);
+    }
+
+    to {
+        opacity: 1;
+        filter: blur(0);
+        transform: translate3d(calc(var(--pointer-x, 0px) * 0.55), calc(var(--pointer-y, 0px) * 0.55), 0) scale(1.045);
+    }
+}
+
+@keyframes lewis-editorial-texto-entra {
+    from {
+        opacity: 0;
+        filter: blur(2px);
+        transform: translate3d(0, 22px, 0);
+    }
+
+    to {
+        opacity: 1;
+        filter: blur(0);
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes lewis-editorial-numero-entra {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 26px, 0);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/* ---------------- Catálogo, Produto, Favoritos, Carrinho e Checkout ---------------- */
+
+.catalogo-banner img,
+.produto-galeria img {
+    translate: 0 var(--scroll-parallax, 0px);
+}
+
+.catalogo-banner img {
+    transform: scale(1.08);
+    transition: transform 1100ms var(--curva-editorial);
+}
+
+.site-footer::before {
+    transform: translate3d(0, var(--scroll-parallax, 0px), 0) scale(1.08);
+    transition: transform 140ms linear;
+}
+
+.produto-card,
+.favorito-card {
+    transform: perspective(950px) rotateX(var(--card-tilt-y, 0deg)) rotateY(var(--card-tilt-x, 0deg)) translate3d(0, calc(var(--scroll-vel, 0) * 1px), 0) skewY(var(--scroll-skew, 0deg));
+    transition:
+        transform 480ms var(--curva-editorial),
+        box-shadow 480ms var(--curva-editorial),
+        border-color 420ms ease,
+        background-color 420ms ease,
+        opacity 760ms var(--curva-editorial),
+        translate 760ms var(--curva-editorial);
+    will-change: transform;
+}
+
+.produto-card::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(214, 183, 122, 0.14), transparent 62%);
+    content: "";
+    opacity: 0;
+    transition: opacity 380ms ease;
+    pointer-events: none;
+}
+
+.produto-card .produto-imagem img,
+.favorito-card .favorito-imagem img {
+    transition: transform 780ms var(--curva-editorial), filter 500ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .favorito-card:hover {
+        border-color: rgba(140, 111, 58, 0.45);
+        transform: translateY(-5px);
+        box-shadow: 0 16px 34px rgba(32, 27, 22, 0.11);
+    }
+
+    .produto-card:hover {
+        z-index: 4;
+        transform: perspective(950px) rotateX(var(--card-tilt-y, 0deg)) rotateY(var(--card-tilt-x, 0deg)) translateY(-8px) scale(1.022) skewY(var(--scroll-skew, 0deg));
+        border-color: rgba(140, 111, 58, 0.28);
+        background: #fbf8f2;
+        box-shadow: 0 22px 44px rgba(32, 27, 22, 0.14), 0 4px 12px rgba(32, 27, 22, 0.06);
+    }
+
+    .produto-card:hover::before {
+        opacity: 1;
+    }
+
+    .produto-card:hover .produto-imagem img,
+    .favorito-card:hover .favorito-imagem img {
+        transform: scale(1.07);
+    }
+
+    .catalogo-banner:hover img {
+        transform: scale(1.11);
+    }
+
+    .favorito-remover button:hover {
+        transform: rotate(90deg) scale(1.14);
+    }
+}
+
+/* Lupa editorial suave na página de detalhe do produto */
+.produto-galeria {
+    position: relative;
+}
+
+.produto-galeria img {
+    transform-origin: var(--lupa-x, 50%) var(--lupa-y, 50%);
+    transform: scale(var(--lupa-escala, 1.04));
+    transition: transform 420ms var(--curva-editorial), opacity 280ms var(--curva-seda);
+}
+
+.produto-galeria.is-lupa img {
+    --lupa-escala: 1.18;
+}
+
+.produto-galeria img.is-changing {
+    opacity: 0.35;
+    transform: scale(0.985);
+}
+
+/* Borda da descrição desenhando verticalmente */
+.produto-descricao {
+    position: relative;
+}
+
+.produto-descricao.motion-reveal::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -1px;
+    width: 1px;
+    background: linear-gradient(180deg, #d6b77a, rgba(140, 111, 58, 0.25));
+    content: "";
+    transform: scaleY(0);
+    transform-origin: top center;
+    transition: transform 1100ms var(--curva-editorial) 240ms;
+}
+
+.produto-descricao.is-visible::before {
+    transform: scaleY(1);
+}
+
+/* Favoritar com pulso e partículas */
+.produto-favorito button,
+.favorito-remover button {
+    transition: transform 340ms var(--curva-editorial), color 280ms ease, background-color 280ms ease, box-shadow 280ms ease;
+}
+
+.produto-favorito button:hover {
+    color: #8c6f3a;
+    transform: scale(1.16);
+    box-shadow: 0 6px 16px rgba(32, 27, 22, 0.14);
+}
+
+.produto-favorito button:active,
+.favorito-remover button:active,
+.produto-favoritar button:active {
+    animation: lewis-coracao-toque 360ms var(--curva-editorial);
+}
+
+@keyframes lewis-coracao-toque {
+    35% {
+        transform: scale(0.76);
+    }
+
+    72% {
+        transform: scale(1.22);
+    }
+}
+
+.lewis-faisca {
+    position: fixed;
+    z-index: 1100;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #d6b77a;
+    pointer-events: none;
+    animation: lewis-faisca-voo 620ms var(--curva-editorial) forwards;
+}
+
+@keyframes lewis-faisca-voo {
+    from {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    to {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--fx, 0px)), calc(-50% + var(--fy, 0px))) scale(0.15);
+    }
+}
+
+/* Botões, filtros e tamanhos */
+.filtro,
+.botao-colecao,
+.botao-voltar-catalogo,
+.produto-tamanhos label span,
+.produto-favoritar button,
+.botao-adicionar-carrinho,
+.botao-comprar-agora,
+.carrinho-finalizar,
+.carrinho-continuar,
+.botao-finalizar-pedido {
+    transition:
+        color 360ms var(--curva-seda),
+        background-color 360ms var(--curva-seda),
+        border-color 360ms var(--curva-seda),
+        transform 380ms var(--curva-editorial),
+        box-shadow 380ms var(--curva-editorial);
+}
+
+.filtro {
+    position: relative;
+    overflow: hidden;
+}
+
+.filtro::before {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.3), transparent 75%);
+    content: "";
+    transform: translateX(-120%);
+    transition: transform 680ms var(--curva-editorial);
+    pointer-events: none;
+}
+
+.filtro:hover::before {
+    transform: translateX(120%);
+}
+
+.filtro:hover,
+.botao-colecao:hover,
+.botao-voltar-catalogo:hover {
+    transform: translateY(-2px);
+}
+
+.filtro:active,
+.botao-colecao:active,
+.botao-voltar-catalogo:active {
+    transform: scale(0.98);
+}
+
+.produto-tamanhos label span {
+    transform: scale(1);
+}
+
+.produto-tamanhos label:hover span {
+    border-color: #8c6f3a;
+    background: rgba(140, 111, 58, 0.1);
+    transform: translateY(-2px);
+}
+
+.produto-tamanhos input:checked+span {
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(140, 111, 58, 0.25);
+}
+
+.catalogo-busca {
+    position: relative;
+}
+
+.catalogo-busca::after {
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 1px;
+    background: #b99458;
+    content: "";
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 420ms var(--curva-editorial);
+}
+
+.catalogo-busca:focus-within::after {
+    transform: scaleX(1);
+}
+
+.produto-voltar,
+.produto-identificacao h2 a,
+.favorito-nome {
+    position: relative;
+}
+
+.produto-voltar::after,
+.produto-identificacao h2 a::after,
+.favorito-nome::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+    background: var(--dourado, #d6b77a);
+    content: "";
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 380ms var(--curva-editorial);
+}
+
+.produto-voltar:hover::after,
+.produto-identificacao h2 a:hover::after,
+.favorito-nome:hover::after {
+    transform: scaleX(1);
+}
+
+/* Carrinho e Pagamento */
+.carrinho-item {
+    transition: background-color 360ms ease, opacity 760ms var(--curva-editorial), translate 760ms var(--curva-editorial);
+}
+
+.carrinho-item:hover {
+    background: rgba(214, 183, 122, 0.045);
+}
+
+.pagamento-selo {
+    animation: lewis-selo-sucesso 820ms var(--curva-editorial) both;
+}
+
+@keyframes lewis-selo-sucesso {
+    0% {
+        opacity: 0;
+        transform: scale(0.45) rotate(-18deg);
+    }
+
+    65% {
+        opacity: 1;
+        transform: scale(1.1) rotate(0deg);
+        box-shadow: 0 0 0 12px rgba(214, 183, 122, 0);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+        box-shadow: 0 0 0 0 rgba(214, 183, 122, 0);
+    }
+}
+
+/* ---------------- Controle magnético e onda dourada ---------------- */
+
+.motion-magnetic {
+    translate: var(--mag-x, 0px) var(--mag-y, 0px);
+    transition:
+        translate 220ms var(--curva-editorial),
+        color 240ms ease,
+        background-color 240ms ease,
+        border-color 240ms ease,
+        box-shadow 260ms ease,
+        transform 340ms var(--curva-editorial);
+}
+
+.motion-ripple {
+    position: absolute;
+    z-index: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(214, 183, 122, 0.36);
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0);
+    animation: motion-ripple 680ms var(--curva-editorial) forwards;
+}
+
+@keyframes motion-ripple {
+    to {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(20);
+    }
+}
+
+.motion-interactive {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.motion-interactive>.motion-ripple {
+    z-index: 0;
+}
+
+/* ---------------- Cursor duplo editorial (Lusion/Igloo) ---------------- */
+
+.motion-cursor-ponto,
+.motion-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, opacity, width, height;
+}
+
+.motion-cursor-ponto {
+    z-index: 1002;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #d6b77a;
+    box-shadow: 0 0 0 1px rgba(9, 8, 7, 0.35);
+    transition: opacity 220ms ease, scale 220ms var(--curva-editorial);
+}
+
+.motion-cursor {
+    z-index: 1001;
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    border: 1px solid rgba(214, 183, 122, 0.72);
+    border-radius: 50%;
+    background: rgba(214, 183, 122, 0.08);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    transition:
+        width 360ms var(--curva-editorial),
+        height 360ms var(--curva-editorial),
+        background-color 280ms ease,
+        border-color 280ms ease,
+        opacity 240ms ease;
+}
+
+.motion-cursor::after {
+    content: attr(data-label);
+    position: absolute;
+    min-width: 90px;
+    color: #160f09;
+    font: 700 9px/1 Arial, sans-serif;
+    letter-spacing: 0.14em;
+    text-align: center;
+    opacity: 0;
+    transform: scale(0.85);
+    transition: opacity 220ms ease, transform 280ms var(--curva-editorial);
+}
+
+.motion-cursor.is-seen,
+.motion-cursor-ponto.is-seen {
+    opacity: 1;
+}
+
+.motion-cursor.is-active {
+    width: 44px;
+    height: 44px;
+    border-color: rgba(214, 183, 122, 0.92);
+    background: rgba(214, 183, 122, 0.22);
+}
+
+.motion-cursor.is-etiqueta {
+    width: 86px;
+    height: 86px;
+    border-color: rgba(214, 183, 122, 0.9);
+    background: rgba(214, 183, 122, 0.88);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.motion-cursor.is-etiqueta::after {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.motion-cursor-ponto.is-etiqueta {
+    opacity: 0;
+    scale: 0.2;
+}
+
+.motion-cursor.is-pressionado {
+    width: 24px;
+    height: 24px;
+}
+
+.motion-cursor.is-etiqueta.is-pressionado {
+    width: 74px;
+    height: 74px;
+}
+
+.lewis-preview-flutuante {
+    position: fixed;
+    z-index: 990;
+    top: 0;
+    left: 0;
+    width: clamp(150px, 17vw, 224px);
+    aspect-ratio: 0.76;
+    overflow: hidden;
+    border: 1px solid rgba(214, 183, 122, 0.56);
+    border-radius: 4px;
+    background: #e7ded0;
+    box-shadow: 0 24px 60px rgba(19, 15, 10, 0.27), 0 0 0 5px rgba(243, 238, 230, 0.14);
+    opacity: 0;
+    clip-path: inset(0 0 96% 0 round 4px);
+    pointer-events: none;
+    transform: translate3d(var(--preview-x, -1000px), var(--preview-y, -1000px), 0);
+    scale: 0.94;
+    transform-origin: 50% 50%;
+    transition: opacity 260ms ease, clip-path 520ms var(--curva-editorial), scale 420ms var(--curva-editorial);
+    will-change: transform, clip-path, opacity;
+}
+
+.lewis-preview-flutuante.is-visible {
+    opacity: 1;
+    clip-path: inset(0 round 4px);
+    scale: 1;
+}
+
+.lewis-preview-flutuante img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.lewis-preview-legenda {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    overflow: hidden;
+    padding: 34px 13px 12px;
+    background: linear-gradient(transparent, rgba(9, 8, 7, 0.76));
+    color: #f3eee6;
+    font: 400 13px/1.25 var(--fonte-serif, Georgia, serif);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------------- Acessibilidade e movimento reduzido ---------------- */
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 82px;
+}
+
+html.lewis-rolagem-fluida {
+    scroll-behavior: auto;
+}
+
+button:focus-visible,
+.filtro:focus-visible,
+.produto-voltar:focus-visible,
+.botao-voltar-catalogo:focus-visible,
+.produto-tamanhos input:focus-visible+span {
+    outline: 2px solid #b99458;
+    outline-offset: 3px;
+}
+
+.busca-site input:focus-visible,
+.catalogo-busca input:focus-visible {
+    outline: none;
+    box-shadow: 0 1px 0 #d6b77a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto !important;
+    }
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .motion-ready .motion-reveal,
+    .motion-ready .reveal,
+    .motion-ready .reveal-up,
+    .motion-ready .reveal-fade,
+    .reveal-line>[data-reveal-inner],
+    [data-reveal] .linha>span,
+    .motion-ready .lewis-titulo-mascara>span,
+    .motion-ready .hero p,
+    .motion-ready .hero .botao-colecao,
+    .motion-ready .hero-imagem,
+    .motion-ready .hero-rolar,
+    .motion-ready [data-curtain],
+    .motion-ready [data-curtain]>img,
+    .colecoes-cabecalho .colecoes-sobretitulo,
+    .colecoes-cabecalho .palavra>span {
+        opacity: 1 !important;
+        clip-path: none !important;
+        filter: none !important;
+        transform: none !important;
+        translate: none !important;
+    }
+
+    .lewis-cortina-pagina,
+    .lewis-atmosfera,
+    .motion-cursor,
+    .motion-cursor-ponto,
+    .lewis-preview-flutuante,
+    .lewis-preloader,
+    .motion-ripple,
+    .lewis-faisca {
+        display: none !important;
+    }
+}
