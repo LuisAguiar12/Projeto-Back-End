@@ -66,6 +66,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <title>Login</title>
 
     <link rel="stylesheet" href="css/login.css">
+    <link rel="shortcut icon" href="./image/icon.png" type="image/x-icon">
 </head>
 
 <body>

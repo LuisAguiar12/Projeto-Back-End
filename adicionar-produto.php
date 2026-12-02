@@ -211,7 +211,8 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
     <link rel="stylesheet" href="./css/header.css">
 
     <!-- CSS da página -->
-    <link rel="stylesheet" href="./css/editar-produto.css">
+    <link rel="stylesheet" href="./css/adicionar-produtos.css">
+    <link rel="shortcut icon" href="./image/icon.png" type="image/x-icon">
 </head>
 
 <body>

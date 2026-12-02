@@ -14,7 +14,6 @@
 .imgTable{
     height: 50px;
     width: 50px;
-    border: #000 solid 1px;
 }
 
 
@@ -171,7 +170,7 @@ body {
     width: 100%;
     overflow-x: auto;
     border-radius: 8px;
-    max-height: 350px;
+    max-height: 320px;
 }
 
 .tabela {
@@ -323,3 +322,72 @@ main {
         gap: 15px;
     }
 }   
+
+.mensagem-sucesso,
+.mensagem-erro {
+    margin-left: 380px;
+    width: calc(100% - 400px);
+    box-sizing: border-box;
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-top: 15px;
+    margin-bottom: 15px;
+}
+
+.mensagem-sucesso {
+    background: #d4edda;
+    color: #155724;
+}
+
+.mensagem-erro {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+
+/* CONFIGURAÇÃO DO MODAL */
+
+.modal-overlay {
+    display: none !important;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.55);
+
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    z-index: 99999;
+}
+
+/* Modal aparece somente quando recebe a classe ativo */
+.modal-overlay.ativo {
+    display: flex !important;
+}
+
+.modal-container {
+    position: relative;
+    width: 100%;
+    max-width: 550px;
+    max-height: calc(100vh - 40px);
+
+    overflow-y: auto;
+    margin: auto;
+    box-sizing: border-box;
+}
+
+/* Ajuste para telas menores */
+@media (max-width: 600px) {
+    .modal-overlay {
+        padding: 10px;
+        align-items: flex-start;
+    }
+
+    .modal-container {
+        max-height: calc(100vh - 20px);
+    }
+}

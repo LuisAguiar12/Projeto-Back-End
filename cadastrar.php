@@ -8,6 +8,7 @@
     <title>Login</title>
 
     <link rel="stylesheet" href="css/cadastrar.css">
+    <link rel="shortcut icon" href="./image/icon.png" type="image/x-icon">
 </head>
 
 <body>

@@ -112,6 +112,7 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
     <link rel="stylesheet" href="/css/header-adm.css">
     <link rel="stylesheet" href="/css/estoque.css">
     <link rel="stylesheet" href="/css/modal-produto.css">
+    <link rel="shortcut icon" href="./image/icon.png" type="image/x-icon">
 </head>
 
 <body>
@@ -138,6 +139,7 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
                 <input
                     type="text"
                     name="pesquisa"
+                    class="input-pesquisa"
                     placeholder="Buscar produtos"
                     value="<?= htmlspecialchars($pesquisa) ?>"
                 >
@@ -188,7 +190,6 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
 
                 </div>
 
-                <button type="submit">Buscar</button>
 
             </form>
 
@@ -341,7 +342,7 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
 
                 <h2 id="modalNome">Nome do produto</h2>
 
-                <h1 class="preco" id="modalPreco">R$ 0,00</h1>
+                <h1 class="precoM" id="modalPreco">R$ 0,00</h1>
 
                 <h3>
                     Estoque total:
