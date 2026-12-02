@@ -2,6 +2,34 @@
 require_once __DIR__ . "/../data/sessao_favoritos.php";
 require_once __DIR__ . "/../data/sessao_carrinho.php";
 ?>
+<script>
+(() => {
+    const raiz = document.documentElement;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    try {
+        const transicaoEmAndamento = sessionStorage.getItem("lewis-transicao-entrada") === "1";
+        const preloaderJaVisto = sessionStorage.getItem("lewis-preloader-visto") === "1";
+        if (transicaoEmAndamento || preloaderJaVisto) return;
+        sessionStorage.setItem("lewis-preloader-visto", "1");
+    } catch {
+        // Se o navegador bloquear o armazenamento da sessão, o preloader fecha pelo limite de segurança.
+    }
+
+    raiz.classList.add("lewis-preloader-ativo");
+    window.setTimeout(() => raiz.classList.remove("lewis-preloader-ativo"), 5000);
+})();
+</script>
+<div class="lewis-preloader" aria-hidden="true">
+    <div class="lewis-preloader-conteudo">
+        <div class="lewis-preloader-cabecalho">
+            <span class="lewis-preloader-marca">LEWIS</span>
+            <span class="lewis-preloader-contador"><span data-preloader-contador>00</span><small>%</small></span>
+        </div>
+        <div class="lewis-preloader-trilho"><span data-preloader-barra></span></div>
+        <span class="lewis-preloader-legenda">ALFAIATARIA CONTEMPORÂNEA</span>
+    </div>
+</div>
 <header class="header" id="inicio">
         <nav class="header-navegacao" aria-label="Navegação principal">
             <a class="menu-link" href="./home.php" aria-label="Home"><img class="menu-icone" src="./image/home.svg" alt=""></a>

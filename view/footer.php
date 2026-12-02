@@ -4,11 +4,9 @@
     </a>
     <p>Mais do que roupas: um estilo de vida.</p>
 </footer>
-<?php if (basename($_SERVER["SCRIPT_NAME"] ?? "") === "home.php"): ?>
-<script src="./js/home.js" defer></script>
-<?php endif; ?>
 <script src="./js/motion.js" defer></script>
 <?php if (basename($_SERVER["SCRIPT_NAME"] ?? "") === "home.php"): ?>
+<script src="./js/home.js" defer></script>
 <script src="./js/carrossel-home.js" defer></script>
 <?php endif; ?>
 <script>
