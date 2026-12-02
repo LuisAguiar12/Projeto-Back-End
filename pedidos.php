@@ -1,113 +1,71 @@
 
 <?php
-require "./data/conexao.php";
+require_once __DIR__ . "/data/admin_auth.php";
+exigirAdministrador();
+require __DIR__ . "/data/conexao.php";
 
-// Receber o filtro de status
-$filtro = $_GET["status"] ?? "todos";
-
-// Status permitidos
-$status_permitidos = [
+$statusPermitidos = [
     "pago" => "Pago",
     "separacao" => "Em separação",
     "enviado" => "Enviado",
-    "entregue" => "Entregue"
+    "entregue" => "Entregue",
+    "aguardando" => "Aguardando Pix",
+    "cancelado" => "Cancelado",
 ];
-
-// Inicializar contadores
-$contagens = [
-    "pago" => 0,
-    "separacao" => 0,
-    "enviado" => 0,
-    "entregue" => 0
-];
-
-// Buscar quantidade de pedidos por status
-$sql_contagem = "SELECT status_pedido, COUNT(*) AS total
-                 FROM pedidos
-                 GROUP BY status_pedido";
-
-$resultado_contagem = $conn->query($sql_contagem);
-
-if (!$resultado_contagem) {
-    die("Erro ao contar pedidos: " . $conn->error);
+$filtro = $_GET["status"] ?? "todos";
+if (!is_string($filtro) || ($filtro !== "todos" && !isset($statusPermitidos[$filtro]))) {
+    $filtro = "todos";
 }
 
-// Preencher contadores
-while ($linha = $resultado_contagem->fetch_assoc()) {
-    $status = mb_strtolower(trim($linha["status_pedido"]));
+$contagens = array_fill_keys(array_keys($statusPermitidos), 0);
+$sqlPedidosUnificados = "
+    SELECT 'cliente' AS origem, p.id_pedido, p.data_pedido, p.valor_total, p.status_pedido, c.nome AS nome_cliente
+    FROM pedidos p
+    INNER JOIN clientes c ON c.id_cliente = p.id_cliente
+    UNION ALL
+    SELECT
+        'visitante' AS origem,
+        pv.id_pedido,
+        DATE(pv.criado_em) AS data_pedido,
+        pv.total AS valor_total,
+        CASE
+            WHEN pv.status_pagamento IN ('pago', 'confirmado') THEN 'Pago'
+            WHEN pv.status_pagamento = 'aguardando' THEN 'Aguardando Pix'
+            ELSE 'Cancelado'
+        END AS status_pedido,
+        pv.nome_cliente
+    FROM pedidos_visitantes pv
+";
 
-    if ($status == "pago") {
-        $contagens["pago"] += $linha["total"];
-    } elseif ($status == "em separação" || $status == "em separacao") {
-        $contagens["separacao"] += $linha["total"];
-    } elseif ($status == "enviado") {
-        $contagens["enviado"] += $linha["total"];
-    } elseif ($status == "entregue") {
-        $contagens["entregue"] += $linha["total"];
+$resultadoContagem = $conn->query("SELECT status_pedido, COUNT(*) AS total FROM ($sqlPedidosUnificados) AS pedidos_unificados GROUP BY status_pedido");
+while ($linha = $resultadoContagem->fetch_assoc()) {
+    $status = mb_strtolower(trim($linha["status_pedido"]), "UTF-8");
+    $chaveStatus = [
+        "pago" => "pago",
+        "em separação" => "separacao",
+        "em separacao" => "separacao",
+        "enviado" => "enviado",
+        "entregue" => "entregue",
+        "aguardando pix" => "aguardando",
+        "cancelado" => "cancelado",
+    ][$status] ?? null;
+    if ($chaveStatus !== null) {
+        $contagens[$chaveStatus] = (int) $linha["total"];
     }
 }
 
-// Buscar total de pedidos
-$sql_total = "SELECT COUNT(*) AS total FROM pedidos";
-$resultado_total = $conn->query($sql_total);
-
-if (!$resultado_total) {
-    die("Erro ao buscar total: " . $conn->error);
-}
-
-$total_pedidos = $resultado_total->fetch_assoc()["total"];
-
-// Buscar pedidos e nomes dos clientes
-$sql = "SELECT
-            p.id_pedido,
-            p.data_pedido,
-            p.valor_total,
-            p.status_pedido,
-            c.nome AS nome_cliente
-        FROM pedidos p
-        INNER JOIN clientes c
-            ON p.id_cliente = c.id_cliente";
-
-// Aplicar filtro
-if ($filtro != "todos" && isset($status_permitidos[$filtro])) {
-    $status_busca = $status_permitidos[$filtro];
-
-    $sql .= " WHERE p.status_pedido = ?";
-    $sql .= " ORDER BY p.id_pedido DESC";
-
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("s", $status_busca);
-    $stmt->execute();
-
-    $resultado = $stmt->get_result();
-
+$resultadoTotal = $conn->query("SELECT COUNT(*) AS total FROM ($sqlPedidosUnificados) AS pedidos_unificados");
+$total_pedidos = (int) $resultadoTotal->fetch_assoc()["total"];
+$sqlPedidos = "SELECT * FROM ($sqlPedidosUnificados) AS pedidos_unificados";
+if ($filtro !== "todos") {
+    $statusBusca = $statusPermitidos[$filtro];
+    $stmtPedidos = $conn->prepare($sqlPedidos . " WHERE status_pedido = ? ORDER BY data_pedido DESC, id_pedido DESC");
+    $stmtPedidos->bind_param("s", $statusBusca);
+    $stmtPedidos->execute();
+    $resultado = $stmtPedidos->get_result();
 } else {
-    $sql .= " ORDER BY p.id_pedido DESC";
-    $resultado = $conn->query($sql);
+    $resultado = $conn->query($sqlPedidos . " ORDER BY data_pedido DESC, id_pedido DESC");
 }
-
-if (!$resultado) {
-    die("Erro ao buscar pedidos: " . $conn->error);
-}
-?>
-<?php
-
-session_start();
-
-if (!isset($_SESSION["id_cliente"])) {
-
-    header("Location: login.php");
-    exit();
-
-}
-
-if ($_SESSION["tipo_usuario"] !== "Administrador") {
-
-    header("Location: home-adm.php");
-    exit();
-
-}
-
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -118,6 +76,7 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
     <title>Pedidos</title>
 
     <link rel="stylesheet" href="./css/menu-lateral.css">
+    <link rel="stylesheet" href="./css/header-adm.css">
     <link rel="stylesheet" href="./css/pedidos.css">
     <link rel="stylesheet" href="./css/modal-produto.css">
 </head>
@@ -165,6 +124,14 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
                    class="aba <?= $filtro == 'entregue' ? 'ativa' : '' ?>">
                     Entregue (<?= $contagens["entregue"] ?>)
                 </a>
+                <a href="pedidos.php?status=aguardando"
+                   class="aba <?= $filtro == 'aguardando' ? 'ativa' : '' ?>">
+                    Aguardando Pix (<?= $contagens["aguardando"] ?>)
+                </a>
+                <a href="pedidos.php?status=cancelado"
+                   class="aba <?= $filtro == 'cancelado' ? 'ativa' : '' ?>">
+                    Cancelado (<?= $contagens["cancelado"] ?>)
+                </a>
 
             </div>
 
@@ -203,6 +170,8 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
                                     $classe_status = "enviado";
                                 } elseif ($status == "entregue") {
                                     $classe_status = "entregue";
+                                } elseif ($status == "cancelado") {
+                                    $classe_status = "cancelado";
                                 }
                                 ?>
 
@@ -235,6 +204,7 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
                                             class="acao"
                                             type="button"
                                             onclick="abrirModal(this)"
+                                            data-origem="<?= htmlspecialchars($pedido["origem"], ENT_QUOTES, "UTF-8") ?>"
                                             data-id="<?= $pedido['id_pedido'] ?>"
                                             data-cliente="<?= htmlspecialchars($pedido['nome_cliente'], ENT_QUOTES, 'UTF-8') ?>"
                                             data-data="<?= date('d/m/Y', strtotime($pedido['data_pedido'])) ?>"
@@ -269,16 +239,16 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
     </main>
 
     <!-- MODAL -->
-    <div class="modal-overlay" id="modalProduto">
+    <div class="modal-overlay" id="modalProduto" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
 
         <div class="modal-container">
 
             <div class="modal-informacoes">
 
-                <h2>Detalhes do pedido</h2>
+                <h2 id="modalTitulo">Detalhes do pedido</h2>
 
 
-            <h2 class="precom" id="modalPreco">
+            <h2 class="precom" id="modalPrecoDestaque">
                 R$ 0,00
             </h2>
 
@@ -329,12 +299,15 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
     </div>
 
     <script>
+        let botaoPedidoAtivo = null;
 
         function abrirModal(botao) {
 
             const modal = document.getElementById("modalProduto");
+            botaoPedidoAtivo = botao;
 
             const id = botao.dataset.id;
+            const origem = botao.dataset.origem;
             const cliente = botao.dataset.cliente;
             const data = botao.dataset.data;
             const status = botao.dataset.status;
@@ -354,15 +327,19 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
 
             document.getElementById("modalPreco").textContent =
                 "R$ " + preco;
+            document.getElementById("modalPrecoDestaque").textContent =
+                "R$ " + preco;
 
             document.getElementById("btnDetalhes").href =
-                "detalhes-pedido.php?id=" + id;
+                "detalhes-pedido.php?origem=" + encodeURIComponent(origem) + "&id=" + encodeURIComponent(id);
 
             modal.style.display = "flex";
+            modal.querySelector(".btn-voltar").focus();
         }
 
         function fecharModal() {
             document.getElementById("modalProduto").style.display = "none";
+            if (botaoPedidoAtivo) botaoPedidoAtivo.focus();
         }
 
         // Fechar ao clicar fora do modal

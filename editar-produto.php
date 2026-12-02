@@ -1,10 +1,15 @@
 
 <?php
-require "./data/conexao.php";
+require_once __DIR__ . "/data/admin_auth.php";
+exigirAdministrador();
+require __DIR__ . "/data/conexao.php";
+require_once __DIR__ . "/data/estoque.php";
 
 $id = (int) ($_GET["id"] ?? 0);
 $mensagem_erro = "";
 $imagens_salvas = [];
+$tamanhosEstoque = buscarTamanhosEstoque($conn);
+$valoresEstoqueFormulario = is_array($_POST["estoque"] ?? null) ? $_POST["estoque"] : [];
 
 // BUSCAR PRODUTO
 $sql = "SELECT * FROM produtos WHERE id_produto = ?";
@@ -18,15 +23,17 @@ if (!$produto) {
     die("Produto não encontrado!");
 }
 
-// BUSCAR ESTOQUE
-$sql = "SELECT id_tamanho, quantidade FROM estoque
-        WHERE id_produto = ? LIMIT 1";
+// BUSCAR ESTOQUE POR TAMANHO
+$sql = "SELECT id_tamanho, quantidade FROM estoque WHERE id_produto = ?";
 
 $stmt = $conn->prepare($sql);
 $stmt->bind_param("i", $id);
 $stmt->execute();
 
-$estoque_atual = $stmt->get_result()->fetch_assoc();
+$estoquePorTamanho = [];
+foreach ($stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $linhaEstoque) {
+    $estoquePorTamanho[(int) $linhaEstoque["id_tamanho"]] = (int) $linhaEstoque["quantidade"];
+}
 
 // BUSCAR IMAGENS
 $sql = "SELECT url_imagem FROM produtos_imagens
@@ -46,22 +53,27 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $descricao = trim($_POST["descricao"] ?? "");
     $categoria = (int) ($_POST["categoria"] ?? 0);
     $genero = (int) ($_POST["genero"] ?? 0);
-    $tamanho = (int) ($_POST["tamanho"] ?? 0);
     $preco = (float) ($_POST["preco"] ?? 0);
-    $quantidade = (int) ($_POST["estoque"] ?? 0);
     $status = $_POST["status"] ?? "";
+    $quantidadesEstoque = [];
+    try {
+        $quantidadesEstoque = validarQuantidadesEstoque($_POST["estoque"] ?? null, $tamanhosEstoque);
+    } catch (DomainException $erroEstoque) {
+        $mensagem_erro = $erroEstoque->getMessage();
+    }
 
     if (
+        $mensagem_erro !== "" ||
         $nome === "" ||
         $descricao === "" ||
         $categoria <= 0 ||
         $genero <= 0 ||
-        $tamanho <= 0 ||
         $preco <= 0 ||
-        $quantidade < 0 ||
         !in_array($status, ["Ativo", "Inativo"], true)
     ) {
-        $mensagem_erro = "Preencha todos os campos corretamente.";
+        if ($mensagem_erro === "") {
+            $mensagem_erro = "Preencha todos os campos corretamente.";
+        }
 
     } else {
 
@@ -95,42 +107,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $stmt->execute();
 
 
-            // 2. ATUALIZAR ESTOQUE
-            if ($estoque_atual) {
-
-                $sql = "UPDATE estoque SET
-                        id_tamanho = ?,
-                        quantidade = ?
-                        WHERE id_produto = ?";
-
-                $stmt = $conn->prepare($sql);
-
-                $stmt->bind_param(
-                    "iii",
-                    $tamanho,
-                    $quantidade,
-                    $id
-                );
-
-                $stmt->execute();
-
-            } else {
-
-                $sql = "INSERT INTO estoque
-                        (id_produto, id_tamanho, quantidade)
-                        VALUES (?, ?, ?)";
-
-                $stmt = $conn->prepare($sql);
-
-                $stmt->bind_param(
-                    "iii",
-                    $id,
-                    $tamanho,
-                    $quantidade
-                );
-
-                $stmt->execute();
-            }
+            // 2. ATUALIZAR ESTOQUE POR TAMANHO
+            salvarQuantidadesEstoque($conn, $id, $quantidadesEstoque);
 
 
             // 3. ADICIONAR NOVAS IMAGENS
@@ -216,10 +194,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $produto["id_genero"] = $genero;
     $produto["status"] = $status;
 
-    $estoque_atual = [
-        "id_tamanho" => $tamanho,
-        "quantidade" => $quantidade
-    ];
+    $estoquePorTamanho = $valoresEstoqueFormulario;
 }
 
 ?>
@@ -330,7 +305,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                                 name="descricao"
                                 id="descricao"
                                 placeholder="Descreva o produto..."
-                                required><?= htmlspecialchars($produto["descricao"]) ?></textarea>
+                                required><?= htmlspecialchars($produto["descricao"], ENT_QUOTES, "UTF-8") ?></textarea>
 
                         </div>
 
@@ -348,7 +323,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                                 type="text"
                                 name="nome"
                                 id="nome"
-                                value="<?= htmlspecialchars($produto["nome"]) ?>"
+                                value="                                <?= htmlspecialchars($produto["nome"], ENT_QUOTES, "UTF-8") ?>"
                                 required>
 
                         </div>
@@ -395,58 +370,39 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 
                         <div class="campo">
-
-                            <label for="tamanho">Tamanho do produto</label>
-
-                            <select name="tamanho" id="tamanho" required>
-
-                                <option value="">Selecione</option>
-
-                                <option value="1" <?= ($estoque_atual["id_tamanho"] ?? 0) == 1 ? "selected" : "" ?>>P</option>
-
-                                <option value="2" <?= ($estoque_atual["id_tamanho"] ?? 0) == 2 ? "selected" : "" ?>>M</option>
-
-                                <option value="3" <?= ($estoque_atual["id_tamanho"] ?? 0) == 3 ? "selected" : "" ?>>G</option>
-
-                                <option value="4" <?= ($estoque_atual["id_tamanho"] ?? 0) == 4 ? "selected" : "" ?>>GG</option>
-
-                            </select>
-
+                            <label for="preco">Preço</label>
+                            <input
+                                type="number"
+                                name="preco"
+                                id="preco"
+                                step="0.01"
+                                min="0.01"
+                                value="<?= htmlspecialchars((string) $produto["preco"], ENT_QUOTES, "UTF-8") ?>"
+                                required>
                         </div>
 
-
-                        <!-- PREÇO E ESTOQUE -->
-                        <div class="campos-duplos">
-
-                            <div class="campo">
-
-                                <label for="preco">Preço</label>
-
-                                <input
-                                    type="number"
-                                    name="preco"
-                                    id="preco"
-                                    step="0.01"
-                                    min="0.01"
-                                    value="<?= htmlspecialchars((string)$produto["preco"]) ?>"
-                                    required>
-
+                        <div class="campo campo-estoque-variantes">
+                            <span>Estoque por tamanho</span>
+                            <div class="estoque-variantes">
+                                <?php foreach ($tamanhosEstoque as $tamanho): ?>
+                                    <?php
+                                    $idTamanho = (int) $tamanho["id_tamanho"];
+                                    $valorEstoque = $valoresEstoqueFormulario[$idTamanho] ?? ($estoquePorTamanho[$idTamanho] ?? 0);
+                                    if (!is_scalar($valorEstoque)) $valorEstoque = 0;
+                                    ?>
+                                    <label for="estoque-<?= $idTamanho ?>">
+                                        <?= htmlspecialchars($tamanho["sigla"], ENT_QUOTES, "UTF-8") ?>
+                                        <input
+                                            type="number"
+                                            name="estoque[<?= $idTamanho ?>]"
+                                            id="estoque-<?= $idTamanho ?>"
+                                            min="0"
+                                            step="1"
+                                            value="<?= htmlspecialchars((string) $valorEstoque, ENT_QUOTES, "UTF-8") ?>"
+                                            required>
+                                    </label>
+                                <?php endforeach; ?>
                             </div>
-
-                            <div class="campo">
-
-                                <label for="estoque">Estoque</label>
-
-                                <input
-                                    type="number"
-                                    name="estoque"
-                                    id="estoque"
-                                    min="0"
-                                    value="<?= htmlspecialchars((string)($estoque_atual["quantidade"] ?? 0)) ?>"
-                                    required>
-
-                            </div>
-
                         </div>
 
 

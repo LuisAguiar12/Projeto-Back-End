@@ -162,7 +162,8 @@ body{
 }
 
 main {
-    margin-left: 25%;
+    margin-left: var(--largura-menu, 340px);
+    width: calc(100% - var(--largura-menu, 340px));
     padding: 20px;
 }
 .imagemTitulo{
@@ -174,6 +175,26 @@ main {
     height: 50px;
     width: 50px;
     border: #000 solid 1px;
+}
+
+@media (max-width: 600px) {
+    main {
+        padding: 14px;
+    }
+
+    .filtros {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .filtro-container,
+    .input-pesquisa {
+        width: 100%;
+    }
+
+    .tabela {
+        min-width: 700px;
+    }
 }
 
 

@@ -1,6 +1,46 @@
 <?php
-require __DIR__ . "/data/produtos.php";
+require_once __DIR__ . "/data/auth.php";
 require __DIR__ . "/data/sessao_carrinho.php";
+
+$dadosCarrinho = $_POST;
+$reprocessarAdicao = false;
+if (
+    !clienteEstaAutenticado()
+    && ($_SESSION["tipo_usuario"] ?? "") !== "Administrador"
+    && $_SERVER["REQUEST_METHOD"] === "POST"
+    && ($_POST["acao"] ?? "") === "adicionar"
+) {
+    $tokenEnviado = $_POST["token_carrinho"] ?? "";
+    $idProdutoPendente = filter_var($_POST["id_produto"] ?? null, FILTER_VALIDATE_INT);
+    $idTamanhoPendente = filter_var($_POST["id_tamanho"] ?? null, FILTER_VALIDATE_INT);
+    $quantidadePendente = filter_var($_POST["quantidade"] ?? 1, FILTER_VALIDATE_INT);
+    if (
+        is_string($tokenEnviado)
+        && hash_equals($tokenCarrinho, $tokenEnviado)
+        && $idProdutoPendente !== false && $idProdutoPendente > 0
+        && $idTamanhoPendente !== false && $idTamanhoPendente > 0
+        && $quantidadePendente !== false && $quantidadePendente > 0 && $quantidadePendente <= 100
+    ) {
+        $_SESSION["adicao_carrinho_pendente"] = [
+            "token_carrinho" => $tokenEnviado,
+            "acao" => "adicionar",
+            "id_produto" => $idProdutoPendente,
+            "id_tamanho" => $idTamanhoPendente,
+            "quantidade" => $quantidadePendente,
+        ];
+    }
+}
+
+exigirCliente("carrinho.php");
+if (
+    $_SERVER["REQUEST_METHOD"] !== "POST"
+    && isset($_SESSION["adicao_carrinho_pendente"])
+    && is_array($_SESSION["adicao_carrinho_pendente"])
+) {
+    $dadosCarrinho = $_SESSION["adicao_carrinho_pendente"];
+    unset($_SESSION["adicao_carrinho_pendente"]);
+    $reprocessarAdicao = true;
+}
 
 function escaparCarrinho($valor)
 {
@@ -15,24 +55,24 @@ $mensagemStatus = [
     "limpo" => "Carrinho esvaziado.",
 ][(string) ($_GET["status"] ?? "")] ?? "";
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $tokenEnviado = $_POST["token_carrinho"] ?? "";
+if ($_SERVER["REQUEST_METHOD"] === "POST" || $reprocessarAdicao) {
+    $tokenEnviado = $dadosCarrinho["token_carrinho"] ?? "";
     if (!is_string($tokenEnviado) || !hash_equals($tokenCarrinho, $tokenEnviado)) {
         http_response_code(403);
         $mensagemErro = "N\u{00E3}o foi poss\u{00ED}vel confirmar esta a\u{00E7}\u{00E3}o. Atualize a p\u{00E1}gina e tente novamente.";
     } else {
-        $acao = $_POST["acao"] ?? "";
+        $acao = $dadosCarrinho["acao"] ?? "";
         try {
             if ($acao === "adicionar") {
-                $idProduto = filter_var($_POST["id_produto"] ?? null, FILTER_VALIDATE_INT);
-                $idTamanho = filter_var($_POST["id_tamanho"] ?? null, FILTER_VALIDATE_INT);
-                $quantidade = filter_var($_POST["quantidade"] ?? 1, FILTER_VALIDATE_INT);
+                $idProduto = filter_var($dadosCarrinho["id_produto"] ?? null, FILTER_VALIDATE_INT);
+                $idTamanho = filter_var($dadosCarrinho["id_tamanho"] ?? null, FILTER_VALIDATE_INT);
+                $quantidade = filter_var($dadosCarrinho["quantidade"] ?? 1, FILTER_VALIDATE_INT);
                 if ($idProduto === false || $idProduto < 1 || $idTamanho === false || $idTamanho < 1 || $quantidade === false || $quantidade < 1 || $quantidade > 100) {
                     throw new DomainException("Escolha um produto, tamanho e quantidade v\u{00E1}lidos.");
                 }
 
                 $conn->begin_transaction();
-                $stmtEstoque = $conn->prepare("SELECT quantidade FROM estoque WHERE id_produto = ? AND id_tamanho = ? FOR UPDATE");
+                $stmtEstoque = $conn->prepare("SELECT e.quantidade FROM estoque e INNER JOIN produtos p ON p.id_produto = e.id_produto WHERE p.status = 'Ativo' AND e.id_produto = ? AND e.id_tamanho = ? FOR UPDATE");
                 $stmtEstoque->bind_param("ii", $idProduto, $idTamanho);
                 $stmtEstoque->execute();
                 $resultadoEstoque = $stmtEstoque->get_result();
@@ -68,8 +108,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             }
 
             if ($acao === "atualizar") {
-                $idCarrinho = filter_var($_POST["id_carrinho"] ?? null, FILTER_VALIDATE_INT);
-                $quantidade = filter_var($_POST["quantidade"] ?? null, FILTER_VALIDATE_INT);
+                $idCarrinho = filter_var($dadosCarrinho["id_carrinho"] ?? null, FILTER_VALIDATE_INT);
+                $quantidade = filter_var($dadosCarrinho["quantidade"] ?? null, FILTER_VALIDATE_INT);
                 if ($idCarrinho === false || $idCarrinho < 1 || $quantidade === false || $quantidade < 1 || $quantidade > 100) {
                     throw new DomainException("Informe uma quantidade v\u{00E1}lida.");
                 }
@@ -101,7 +141,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             }
 
             if ($acao === "remover") {
-                $idCarrinho = filter_var($_POST["id_carrinho"] ?? null, FILTER_VALIDATE_INT);
+                $idCarrinho = filter_var($dadosCarrinho["id_carrinho"] ?? null, FILTER_VALIDATE_INT);
                 if ($idCarrinho === false || $idCarrinho < 1) throw new DomainException("Produto inv\u{00E1}lido.");
                 $stmtRemover = $conn->prepare("DELETE FROM carrinhos_visitantes WHERE id_carrinho = ? AND chave_sessao = ?");
                 $stmtRemover->bind_param("is", $idCarrinho, $chaveCarrinho);
@@ -133,11 +173,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 
-$imagensPorProduto = [];
-foreach ($produtos as $produtoBase) {
-    $imagensPorProduto[(int) $produtoBase->id_produto] = $produtoBase->imagem;
-}
-$sqlItens = "SELECT c.id_carrinho, c.id_produto, c.id_tamanho, c.quantidade, p.nome, p.preco, t.sigla, e.quantidade AS estoque FROM carrinhos_visitantes c JOIN produtos p ON p.id_produto = c.id_produto JOIN tamanhos t ON t.id_tamanho = c.id_tamanho LEFT JOIN estoque e ON e.id_produto = c.id_produto AND e.id_tamanho = c.id_tamanho WHERE c.chave_sessao = ? ORDER BY c.atualizado_em DESC, c.id_carrinho DESC";
+$sqlItens = "SELECT c.id_carrinho, c.id_produto, c.id_tamanho, c.quantidade, p.nome, p.preco, t.sigla, e.quantidade AS estoque, (SELECT pi.url_imagem FROM produtos_imagens pi WHERE pi.id_produto = p.id_produto ORDER BY pi.id_produtos_imagem LIMIT 1) AS imagem FROM carrinhos_visitantes c JOIN produtos p ON p.id_produto = c.id_produto JOIN tamanhos t ON t.id_tamanho = c.id_tamanho LEFT JOIN estoque e ON e.id_produto = c.id_produto AND e.id_tamanho = c.id_tamanho WHERE c.chave_sessao = ? ORDER BY c.atualizado_em DESC, c.id_carrinho DESC";
 $stmtItens = $conn->prepare($sqlItens);
 $stmtItens->bind_param("s", $chaveCarrinho);
 $stmtItens->execute();
@@ -145,7 +181,6 @@ $resultadoItens = $stmtItens->get_result();
 $itensCarrinho = [];
 $totalCentavos = 0;
 while ($linha = $resultadoItens->fetch_assoc()) {
-    $linha["imagem"] = $imagensPorProduto[(int) $linha["id_produto"]] ?? "";
     $linha["subtotal_centavos"] = (int) round((float) $linha["preco"] * 100) * (int) $linha["quantidade"];
     $totalCentavos += $linha["subtotal_centavos"];
     $itensCarrinho[] = $linha;
@@ -181,7 +216,11 @@ $stmtItens->close();
                     <?php foreach ($itensCarrinho as $item): ?>
                         <article class="carrinho-item reveal-up">
                             <a class="carrinho-item-imagem" href="./produto.php?id=<?= (int) $item["id_produto"] ?>">
-                                <img src="<?= escaparCarrinho($item["imagem"]) ?>" alt="<?= escaparCarrinho($item["nome"]) ?>" loading="lazy">
+                                <?php if (!empty($item["imagem"])): ?>
+                                    <img src="<?= escaparCarrinho($item["imagem"]) ?>" alt="<?= escaparCarrinho($item["nome"]) ?>" loading="lazy">
+                                <?php else: ?>
+                                    <span class="produto-sem-imagem">Imagem indisponível</span>
+                                <?php endif; ?>
                             </a>
                             <div class="carrinho-item-info">
                                 <span class="carrinho-item-tamanho">TAMANHO <?= escaparCarrinho($item["sigla"]) ?></span>

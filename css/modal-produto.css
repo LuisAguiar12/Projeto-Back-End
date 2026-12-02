@@ -102,13 +102,10 @@
 }
 
 /* PREÇO */
-<<<<<<< HEAD
+
 .modal-informacoes .precom{
     font-size: 60px;
-=======
-.modal-informacoes .precoM {
-    font-size: 50px;
->>>>>>> 49b35045171d166881d8aa5598a2f901ebeb47ce
+
     font-weight: bold;
 
     color: #dabb7d;

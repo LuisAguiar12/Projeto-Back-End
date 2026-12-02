@@ -84,15 +84,19 @@ function escaparFavoritos($valor)
             <div class="favoritos-grade">
                 <?php foreach ($produtosFavoritos as $produto): ?>
                     <?php
-                    $imagem = $produto->imagem;
+                    $imagem = (string) ($produto->imagem ?? "");
                     ?>
                     <article class="favorito-card">
                         <a class="favorito-imagem" data-curtain href="./produto.php?id=<?= (int) $produto->id_produto ?>">
-                            <img
-                                src="<?= escaparFavoritos($imagem) ?>"
-                                alt="<?= escaparFavoritos($produto->nome) ?>"
-                                loading="lazy"
-                                decoding="async">
+                            <?php if ($imagem !== ""): ?>
+                                <img
+                                    src="<?= escaparFavoritos($imagem) ?>"
+                                    alt="<?= escaparFavoritos($produto->nome) ?>"
+                                    loading="lazy"
+                                    decoding="async">
+                            <?php else: ?>
+                                <span class="produto-sem-imagem">Imagem indisponível</span>
+                            <?php endif; ?>
                         </a>
                         <div class="favorito-informacoes">
                             <a class="favorito-nome" href="./produto.php?id=<?= (int) $produto->id_produto ?>">

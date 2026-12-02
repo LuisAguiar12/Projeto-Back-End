@@ -1,6 +1,8 @@
 
 <?php
-require "./data/conexao.php";
+require_once __DIR__ . "/data/admin_auth.php";
+exigirAdministrador();
+require __DIR__ . "/data/conexao.php";
 
 // Receber os filtros
 $pesquisa = trim($_GET["pesquisa"] ?? "");
@@ -79,25 +81,6 @@ $stmt->bind_param(
 $stmt->execute();
 
 $resultado = $stmt->get_result();
-?>
-<?php
-
-session_start();
-
-if (!isset($_SESSION["id_cliente"])) {
-
-    header("Location: login.php");
-    exit();
-
-}
-
-if ($_SESSION["tipo_usuario"] !== "Administrador") {
-
-    header("Location: home-adm.php");
-    exit();
-
-}
-
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">

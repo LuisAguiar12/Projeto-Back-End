@@ -10,7 +10,7 @@
 }
 
 :root {
-    --largura-menu: 360px;
+    --largura-menu: 340px;
     --cor-fundo: #f2eadf;
     --cor-card: #f7f4f1;
     --cor-texto: #555;
@@ -409,5 +409,49 @@ body {
 
     .opcoes-status {
         gap: 25px;
+    }
+}
+
+@media (max-width: 900px) {
+    :root {
+        --largura-menu: 76px;
+    }
+
+    .pagina-editar {
+        margin-left: var(--largura-menu);
+        width: calc(100% - var(--largura-menu));
+    }
+}
+
+.campo-estoque-variantes > span {
+    font-size: 15px;
+    margin-left: 10px;
+}
+
+.estoque-variantes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.estoque-variantes label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+}
+
+.estoque-variantes input {
+    width: 100%;
+    min-width: 0;
+    height: 47px;
+    padding: 0 12px;
+    border: 1px solid #d6c6a9;
+    border-radius: 6px;
+}
+
+@media (max-width: 480px) {
+    .estoque-variantes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }

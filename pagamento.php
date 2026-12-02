@@ -1,6 +1,35 @@
 <?php
-require __DIR__ . "/data/produtos.php";
+require_once __DIR__ . "/data/auth.php";
 require __DIR__ . "/data/sessao_carrinho.php";
+
+if (
+    !clienteEstaAutenticado()
+    && ($_SESSION["tipo_usuario"] ?? "") !== "Administrador"
+    && $_SERVER["REQUEST_METHOD"] === "POST"
+    && isset($_POST["comprar_agora"])
+) {
+    $tokenEnviado = $_POST["token_carrinho"] ?? "";
+    $idProdutoPendente = filter_var($_POST["id_produto"] ?? null, FILTER_VALIDATE_INT);
+    $idTamanhoPendente = filter_var($_POST["id_tamanho"] ?? null, FILTER_VALIDATE_INT);
+    if (
+        is_string($tokenEnviado)
+        && hash_equals($tokenCarrinho, $tokenEnviado)
+        && $idProdutoPendente !== false && $idProdutoPendente > 0
+        && $idTamanhoPendente !== false && $idTamanhoPendente > 0
+    ) {
+        $_SESSION["checkout_direto_pendente"] = [
+            "id_produto" => $idProdutoPendente,
+            "id_tamanho" => $idTamanhoPendente,
+        ];
+    }
+}
+
+$destinoPagamento = "pagamento.php";
+$idPedidoRetorno = filter_var($_GET["pedido"] ?? null, FILTER_VALIDATE_INT);
+if ($idPedidoRetorno !== false && $idPedidoRetorno > 0) {
+    $destinoPagamento .= "?pedido=" . $idPedidoRetorno;
+}
+exigirCliente($destinoPagamento);
 
 const PIX_DURACAO_MINUTOS = 20;
 
@@ -24,6 +53,45 @@ function buscarPedidoPagamento($conn, $idPedido, $chaveCarrinho)
     return $pedido;
 }
 
+function cancelarPedidoExpirado($conn, $idPedido, $chaveCarrinho)
+{
+    $conn->begin_transaction();
+    try {
+        $stmtCancelar = $conn->prepare("UPDATE pedidos_visitantes SET status_pagamento = 'cancelado' WHERE id_pedido = ? AND chave_sessao = ? AND status_pagamento = 'aguardando' AND expira_em <= CURRENT_TIMESTAMP");
+        $stmtCancelar->bind_param("is", $idPedido, $chaveCarrinho);
+        $stmtCancelar->execute();
+        $cancelado = $stmtCancelar->affected_rows === 1;
+        $stmtCancelar->close();
+
+        if ($cancelado) {
+            $stmtItens = $conn->prepare("SELECT id_produto, id_tamanho, quantidade FROM itens_pedido_visitante WHERE id_pedido = ? FOR UPDATE");
+            $stmtItens->bind_param("i", $idPedido);
+            $stmtItens->execute();
+            $itens = $stmtItens->get_result()->fetch_all(MYSQLI_ASSOC);
+            $stmtItens->close();
+
+            $stmtReporEstoque = $conn->prepare("UPDATE estoque SET quantidade = quantidade + ? WHERE id_produto = ? AND id_tamanho = ?");
+            foreach ($itens as $item) {
+                $quantidade = (int) $item["quantidade"];
+                $idProduto = (int) $item["id_produto"];
+                $idTamanho = (int) $item["id_tamanho"];
+                $stmtReporEstoque->bind_param("iii", $quantidade, $idProduto, $idTamanho);
+                $stmtReporEstoque->execute();
+                if ($stmtReporEstoque->affected_rows !== 1) {
+                    throw new RuntimeException("Não foi possível repor o estoque de um pedido expirado.");
+                }
+            }
+            $stmtReporEstoque->close();
+        }
+
+        $conn->commit();
+        return $cancelado;
+    } catch (Throwable $erro) {
+        $conn->rollback();
+        throw $erro;
+    }
+}
+
 function redirecionarSucessoPagamento($idPedido)
 {
     header("Location: ./pedido-sucesso.php?pedido=" . (int) $idPedido, true, 303);
@@ -33,6 +101,34 @@ function redirecionarSucessoPagamento($idPedido)
 $erro = "";
 $pedidoPagamento = null;
 $idPedidoConsulta = null;
+if (
+    $_SERVER["REQUEST_METHOD"] !== "POST"
+    && isset($_SESSION["checkout_direto_pendente"])
+    && is_array($_SESSION["checkout_direto_pendente"])
+) {
+    $checkoutPendente = $_SESSION["checkout_direto_pendente"];
+    unset($_SESSION["checkout_direto_pendente"]);
+    $idProdutoPendente = filter_var($checkoutPendente["id_produto"] ?? null, FILTER_VALIDATE_INT);
+    $idTamanhoPendente = filter_var($checkoutPendente["id_tamanho"] ?? null, FILTER_VALIDATE_INT);
+    if ($idProdutoPendente !== false && $idProdutoPendente > 0 && $idTamanhoPendente !== false && $idTamanhoPendente > 0) {
+        $stmtEstoquePendente = $conn->prepare("SELECT e.quantidade FROM estoque e INNER JOIN produtos p ON p.id_produto = e.id_produto WHERE p.status = 'Ativo' AND e.id_produto = ? AND e.id_tamanho = ?");
+        $stmtEstoquePendente->bind_param("ii", $idProdutoPendente, $idTamanhoPendente);
+        $stmtEstoquePendente->execute();
+        $estoquePendente = $stmtEstoquePendente->get_result()->fetch_assoc();
+        $stmtEstoquePendente->close();
+        if ($estoquePendente && (int) $estoquePendente["quantidade"] > 0) {
+            $_SESSION["checkout_direto"] = [
+                "id_produto" => $idProdutoPendente,
+                "id_tamanho" => $idTamanhoPendente,
+            ];
+        } else {
+            $erro = "Este tamanho está esgotado.";
+        }
+    } else {
+        http_response_code(400);
+        $erro = "Não foi possível recuperar a seleção para compra. Volte ao produto e tente novamente.";
+    }
+}
 if (array_key_exists("pedido", $_GET)) {
     $idPedidoConsulta = filter_var($_GET["pedido"], FILTER_VALIDATE_INT);
     if ($idPedidoConsulta === false || $idPedidoConsulta < 1) {
@@ -44,14 +140,7 @@ if (array_key_exists("pedido", $_GET)) {
         } elseif ($pedidoPagamento["status_pagamento"] === "pago" || $pedidoPagamento["status_pagamento"] === "confirmado") {
             redirecionarSucessoPagamento($idPedidoConsulta);
         } elseif ($pedidoPagamento["status_pagamento"] === "aguardando") {
-            $stmtExpiracao = $conn->prepare("UPDATE pedidos_visitantes SET status_pagamento = 'pago', pago_em = CURRENT_TIMESTAMP WHERE id_pedido = ? AND chave_sessao = ? AND status_pagamento = 'aguardando' AND expira_em <= CURRENT_TIMESTAMP");
-            $stmtExpiracao->bind_param("is", $idPedidoConsulta, $chaveCarrinho);
-            $stmtExpiracao->execute();
-            $expirouAgora = $stmtExpiracao->affected_rows === 1;
-            $stmtExpiracao->close();
-            if ($expirouAgora) {
-                redirecionarSucessoPagamento($idPedidoConsulta);
-            }
+            cancelarPedidoExpirado($conn, $idPedidoConsulta, $chaveCarrinho);
             $pedidoPagamento = buscarPedidoPagamento($conn, $idPedidoConsulta, $chaveCarrinho);
             if ($pedidoPagamento && ($pedidoPagamento["status_pagamento"] === "pago" || $pedidoPagamento["status_pagamento"] === "confirmado")) {
                 redirecionarSucessoPagamento($idPedidoConsulta);
@@ -88,15 +177,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 if ($acao === "finalizar_pagamento") {
                     $stmtFinalizar = $conn->prepare("UPDATE pedidos_visitantes SET status_pagamento = 'pago', pago_em = CURRENT_TIMESTAMP WHERE id_pedido = ? AND chave_sessao = ? AND status_pagamento = 'aguardando' AND expira_em > CURRENT_TIMESTAMP");
+                    $stmtFinalizar->bind_param("is", $idPedido, $chaveCarrinho);
+                    $stmtFinalizar->execute();
+                    $finalizado = $stmtFinalizar->affected_rows === 1;
+                    $stmtFinalizar->close();
+                    if (!$finalizado) {
+                        cancelarPedidoExpirado($conn, $idPedido, $chaveCarrinho);
+                    }
                 } else {
-                    $stmtFinalizar = $conn->prepare("UPDATE pedidos_visitantes SET status_pagamento = 'pago', pago_em = CURRENT_TIMESTAMP WHERE id_pedido = ? AND chave_sessao = ? AND status_pagamento = 'aguardando' AND expira_em <= CURRENT_TIMESTAMP");
+                    $finalizado = cancelarPedidoExpirado($conn, $idPedido, $chaveCarrinho);
                 }
-                $stmtFinalizar->bind_param("is", $idPedido, $chaveCarrinho);
-                $stmtFinalizar->execute();
-                $finalizado = $stmtFinalizar->affected_rows === 1;
-                $stmtFinalizar->close();
 
-                if ($finalizado) {
+                if ($finalizado && $acao === "finalizar_pagamento") {
                     redirecionarSucessoPagamento($idPedido);
                 }
 
@@ -105,7 +197,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     redirecionarSucessoPagamento($idPedido);
                 }
                 if ($acao === "finalizar_pagamento") {
-                    $erro = "O prazo deste pedido terminou. Atualize a página para concluir a simulação.";
+                    if ($pedidoAtual && $pedidoAtual["status_pagamento"] === "cancelado") {
+                        $erro = "O prazo deste pedido terminou e ele foi cancelado. Os itens foram devolvidos ao estoque; volte ao catálogo para tentar novamente.";
+                    } else {
+                        $erro = "Não foi possível confirmar o pagamento. Atualize a página e tente novamente.";
+                    }
+                } elseif ($finalizado) {
+                    $erro = "O prazo terminou e o pedido foi cancelado.";
                 } else {
                     $erro = "O prazo deste pedido ainda não terminou. Aguarde o contador chegar a zero.";
                 }
@@ -117,7 +215,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 if (!$idProduto || !$idTamanho) {
                     throw new DomainException("Escolha um tamanho disponível para comprar.");
                 }
-                $stmtEstoque = $conn->prepare("SELECT quantidade FROM estoque WHERE id_produto = ? AND id_tamanho = ?");
+                $stmtEstoque = $conn->prepare("SELECT e.quantidade FROM estoque e INNER JOIN produtos p ON p.id_produto = e.id_produto WHERE p.status = 'Ativo' AND e.id_produto = ? AND e.id_tamanho = ?");
                 $stmtEstoque->bind_param("ii", $idProduto, $idTamanho);
                 $stmtEstoque->execute();
                 $estoque = $stmtEstoque->get_result()->fetch_assoc();
@@ -387,6 +485,12 @@ $tokenCheckout = isset($_SESSION["token_checkout"]) && is_string($_SESSION["toke
             <h2><?= array_key_exists("pedido", $_GET) ? "Pedido n&atilde;o encontrado" : "Seu carrinho est&aacute; vazio" ?></h2>
             <p><?= array_key_exists("pedido", $_GET) ? "N&atilde;o foi poss&iacute;vel localizar um pedido associado a esta sess&atilde;o." : "Adicione produtos antes de ir para o pagamento." ?></p>
             <a href="./catalogo.php">Explorar cole&ccedil;&atilde;o <span aria-hidden="true">&#8599;</span></a>
+        </section>
+    <?php elseif ($pedidoPagamento["status_pagamento"] === "cancelado"): ?>
+        <section class="carrinho-vazio">
+            <h2>Pedido cancelado</h2>
+            <p>Este pedido n&atilde;o pode mais ser pago. Os itens reservados foram devolvidos ao estoque; crie um novo pedido se ainda desejar comprar.</p>
+            <a href="./catalogo.php">Voltar ao cat&aacute;logo <span aria-hidden="true">&#8599;</span></a>
         </section>
     <?php else: ?>
         <section class="carrinho-vazio">

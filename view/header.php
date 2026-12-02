@@ -1,6 +1,9 @@
 <?php
 require_once __DIR__ . "/../data/sessao_favoritos.php";
 require_once __DIR__ . "/../data/sessao_carrinho.php";
+require_once __DIR__ . "/../data/auth.php";
+$clienteConectado = clienteEstaAutenticado();
+$nomeConta = is_string($_SESSION["nome"] ?? null) ? $_SESSION["nome"] : "";
 ?>
 <script>
 (() => {
@@ -42,7 +45,7 @@ require_once __DIR__ . "/../data/sessao_carrinho.php";
 
         <nav class="header-acoes" aria-label="Busca, conta e carrinho">
             <button class="header-busca-toggle" type="button" aria-label="Abrir busca" aria-expanded="false" aria-controls="busca-site"><img src="./image/search.svg" alt=""></button>
-            <a class="header-conta" href="../login.php" aria-label="Minha conta"><img src="./image/account-circle.svg" alt=""></a>
+            <a class="header-conta" href="<?= $clienteConectado ? "./conta.php" : "./login.php" ?>" aria-label="<?= $clienteConectado ? "Minha conta de " . htmlspecialchars($nomeConta, ENT_QUOTES, "UTF-8") : "Entrar na minha conta" ?>" title="<?= $clienteConectado ? "Minha conta: " . htmlspecialchars($nomeConta, ENT_QUOTES, "UTF-8") : "Entrar na minha conta" ?>"><img src="./image/account-circle.svg" alt=""></a>
             <a class="header-carrinho" href="./carrinho.php" aria-label="Carrinho, <?= $quantidadeCarrinho ?> <?= $quantidadeCarrinho === 1 ? "item" : "itens" ?>">
                 <img src="./image/lewis_svg_assets/cart.svg" alt="">
                 <?php if ($quantidadeCarrinho > 0): ?><span class="carrinho-contador" aria-hidden="true"><?= $quantidadeCarrinho ?></span><?php endif; ?>

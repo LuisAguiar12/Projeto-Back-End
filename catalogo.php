@@ -86,16 +86,20 @@ function escaparCatalogo($valor)
                 <div class="produtos-grade">
                     <?php foreach ($produtosExibidos as $produto): ?>
                         <?php
-                        $imagem = $produto->imagem;
+                        $imagem = (string) ($produto->imagem ?? "");
                         $favorito = in_array($produto->id_produto, $idsFavoritos, true);
                         ?>
                         <article class="produto-card">
                             <a class="produto-imagem" data-curtain href="./produto.php?id=<?= (int) $produto->id_produto ?>">
-                                <img
-                                    src="<?= escaparCatalogo($imagem) ?>"
-                                    alt="<?= escaparCatalogo($produto->nome) ?>"
-                                    loading="lazy"
-                                    decoding="async">
+                                <?php if ($imagem !== ""): ?>
+                                    <img
+                                        src="<?= escaparCatalogo($imagem) ?>"
+                                        alt="<?= escaparCatalogo($produto->nome) ?>"
+                                        loading="lazy"
+                                        decoding="async">
+                                <?php else: ?>
+                                    <span class="produto-sem-imagem">Imagem indisponível</span>
+                                <?php endif; ?>
                             </a>
                             <form class="produto-favorito" action="./favoritos.php" method="post">
                                 <input type="hidden" name="token_favoritos" value="<?= escaparCatalogo($tokenFavoritos) ?>">

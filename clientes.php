@@ -1,20 +1,30 @@
-
 <?php
+require_once __DIR__ . "/data/admin_auth.php";
+exigirAdministrador();
+require __DIR__ . "/data/conexao.php";
 
-session_start();
+$mensagem = "";
+$tipo_mensagem = "";
 
-if (!isset($_SESSION["id_cliente"])) {
+$sqlClientes = "
+    SELECT
+        c.id_cliente,
+        c.nome,
+        c.email,
+        c.telefone,
+        COUNT(p.id_pedido) AS total_compras
+    FROM clientes c
+    LEFT JOIN pedidos p ON p.id_cliente = c.id_cliente
+    WHERE c.tipo_usuário = 'Cliente'
+    GROUP BY c.id_cliente, c.nome, c.email, c.telefone
+    ORDER BY c.id_cliente DESC
+";
 
-    header("Location: login.php");
-    exit();
-
-}
-
-if ($_SESSION["tipo_usuario"] !== "Administrador") {
-
-    header("Location: home-adm.php");
-    exit();
-
+$resultado = $conn->query($sqlClientes);
+if (!$resultado) {
+    error_log("Falha ao buscar clientes: " . $conn->error);
+    http_response_code(500);
+    exit("Não foi possível carregar a lista de clientes.");
 }
 
 ?>
@@ -62,10 +72,7 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
             <section class="filtros">
 
                 <div class="filtro-container">
-                    <input
-                        type="text"
-                        id="buscarCliente"
-                        placeholder="Buscar cliente...">
+                    <input type="text" id="buscarCliente" placeholder="Buscar cliente...">
                 </div>
 
                 <div class="filtro-container select-container">
@@ -101,8 +108,7 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
 
                         <?php while ($cliente = $resultado->fetch_object()): ?>
 
-                            <tr
-                                data-nome="<?= htmlspecialchars($cliente->nome, ENT_QUOTES, "UTF-8") ?>"
+                            <tr data-nome="<?= htmlspecialchars($cliente->nome, ENT_QUOTES, "UTF-8") ?>"
                                 data-email="<?= htmlspecialchars($cliente->email, ENT_QUOTES, "UTF-8") ?>"
                                 data-telefone="<?= htmlspecialchars($cliente->telefone, ENT_QUOTES, "UTF-8") ?>"
                                 data-compras="<?= (int) $cliente->total_compras ?>">
@@ -130,10 +136,7 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
                                 </td>
 
                                 <td>
-                                    <button
-                                        type="button"
-                                        class="acao"
-                                        onclick="abrirModal(this)"
+                                    <button type="button" class="acao" onclick="abrirModal(this)"
                                         data-id="<?= (int) $cliente->id_cliente ?>"
                                         data-nome="<?= htmlspecialchars($cliente->nome, ENT_QUOTES, "UTF-8") ?>"
                                         data-email="<?= htmlspecialchars($cliente->email, ENT_QUOTES, "UTF-8") ?>"
@@ -173,10 +176,7 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
 
         <div class="modal-container">
 
-            <button
-                class="fechar-modal"
-                type="button"
-                onclick="fecharModal()">
+            <button class="fechar-modal" type="button" onclick="fecharModal()">
                 &times;
             </button>
 
@@ -215,17 +215,11 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
 
                 <div class="modal-botoes">
 
-                    <button
-                        type="button"
-                        class="btn-editar"
-                        onclick="mostrarEdicao()">
+                    <button type="button" class="btn-editar" onclick="mostrarEdicao()">
                         Editar cliente
                     </button>
 
-                    <button
-                        type="button"
-                        class="btn-excluir"
-                        onclick="excluirCliente()">
+                    <button type="button" class="btn-excluir" onclick="excluirCliente()">
                         Excluir cliente
                     </button>
 
@@ -234,11 +228,7 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
             </div>
 
             <!-- Formulário de edição -->
-            <form
-                method="POST"
-                id="formEditar"
-                class="form-editar"
-                style="display: none;">
+            <form method="POST" id="formEditar" class="form-editar" style="display: none;">
 
                 <input type="hidden" name="acao" value="editar">
                 <input type="hidden" name="id_cliente" id="editarId">
@@ -260,10 +250,7 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
 
                 <div class="modal-botoes">
 
-                    <button
-                        type="button"
-                        class="btn-cancelar"
-                        onclick="voltarVisualizacao()">
+                    <button type="button" class="btn-cancelar" onclick="voltarVisualizacao()">
                         Cancelar
                     </button>
 
@@ -350,14 +337,14 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
         }
 
         // Fechar clicando fora do modal
-        modal.addEventListener("click", function(event) {
+        modal.addEventListener("click", function (event) {
             if (event.target === modal) {
                 fecharModal();
             }
         });
 
         // Fechar pressionando ESC
-        document.addEventListener("keydown", function(event) {
+        document.addEventListener("keydown", function (event) {
             if (event.key === "Escape") {
                 fecharModal();
             }
@@ -378,7 +365,7 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
 
             let quantidadeVisivel = 0;
 
-            linhas.forEach(function(linha) {
+            linhas.forEach(function (linha) {
 
                 const nome = linha.dataset.nome.toLowerCase();
                 const email = linha.dataset.email.toLowerCase();
@@ -421,7 +408,7 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
         buscarCliente.addEventListener("input", aplicarFiltros);
         filtroCompras.addEventListener("change", aplicarFiltros);
 
-        limparFiltros.addEventListener("click", function() {
+        limparFiltros.addEventListener("click", function () {
             buscarCliente.value = "";
             filtroCompras.value = "todos";
             aplicarFiltros();
@@ -432,4 +419,5 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
     </script>
 
 </body>
+
 </html>

@@ -1,8 +1,13 @@
 <?php
+require_once __DIR__ . "/data/admin_auth.php";
+exigirAdministrador();
+require __DIR__ . "/data/conexao.php";
+require_once __DIR__ . "/data/estoque.php";
 
-require "./data/conexao.php";
+$tamanhosEstoque = buscarTamanhosEstoque($conn);
 
 $mensagem_erro = "";
+$valoresEstoqueFormulario = is_array($_POST["estoque"] ?? null) ? $_POST["estoque"] : [];
 
 // CADASTRAR PRODUTO
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -12,38 +17,37 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $descricao = trim($_POST["descricao"] ?? "");
     $categoria = (int) ($_POST["categoria"] ?? 0);
     $genero = (int) ($_POST["genero"] ?? 0);
-    $tamanho = (int) ($_POST["tamanho"] ?? 0);
     $preco = (float) ($_POST["preco"] ?? 0);
-    $quantidade = (int) ($_POST["estoque"] ?? 0);
     $status = $_POST["status"] ?? "";
+    $quantidadesEstoque = [];
+    try {
+        $quantidadesEstoque = validarQuantidadesEstoque($_POST["estoque"] ?? null, $tamanhosEstoque);
+    } catch (DomainException $erroEstoque) {
+        $mensagem_erro = $erroEstoque->getMessage();
+    }
 
     // VERIFICAR CAMPOS
     if (
+        $mensagem_erro !== "" ||
         $nome === "" ||
         $descricao === "" ||
         $categoria <= 0 ||
         $genero <= 0 ||
-        $tamanho <= 0 ||
         $preco <= 0 ||
-        $quantidade < 0 ||
         !in_array($status, ["Ativo", "Inativo"], true)
     ) {
 
-        if ($nome === "") {
+        if ($mensagem_erro === "" && $nome === "") {
             $mensagem_erro = "O nome está vazio.";
-        } elseif ($descricao === "") {
+        } elseif ($mensagem_erro === "" && $descricao === "") {
             $mensagem_erro = "A descrição está vazia.";
-        } elseif ($categoria <= 0) {
+        } elseif ($mensagem_erro === "" && $categoria <= 0) {
             $mensagem_erro = "Selecione uma categoria.";
-        } elseif ($genero <= 0) {
+        } elseif ($mensagem_erro === "" && $genero <= 0) {
             $mensagem_erro = "Selecione um gênero.";
-        } elseif ($tamanho <= 0) {
-            $mensagem_erro = "Selecione um tamanho.";
-        } elseif ($preco <= 0) {
+        } elseif ($mensagem_erro === "" && $preco <= 0) {
             $mensagem_erro = "O preço precisa ser maior que zero.";
-        } elseif ($quantidade < 0) {
-            $mensagem_erro = "A quantidade não pode ser negativa.";
-        } elseif (!in_array($status, ["Ativo", "Inativo"], true)) {
+        } elseif ($mensagem_erro === "" && !in_array($status, ["Ativo", "Inativo"], true)) {
             $mensagem_erro = "Selecione o status do produto.";
         }
     } else {
@@ -77,21 +81,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             // PEGAR ID DO PRODUTO CADASTRADO
             $id_produto = $conn->insert_id;
 
-            // 2. CADASTRAR ESTOQUE
-            $sql_estoque = "INSERT INTO estoque
-                (id_produto, id_tamanho, quantidade)
-                VALUES (?, ?, ?)";
-
-            $stmt_estoque = $conn->prepare($sql_estoque);
-
-            $stmt_estoque->bind_param(
-                "iii",
-                $id_produto,
-                $tamanho,
-                $quantidade
-            );
-
-            $stmt_estoque->execute();
+            // 2. CADASTRAR ESTOQUE POR TAMANHO
+            salvarQuantidadesEstoque($conn, $id_produto, $quantidadesEstoque);
 
             // 3. CADASTRAR IMAGENS
             $pasta = "./uploads/produtos/";
@@ -179,38 +170,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 
 ?>
-<?php
-
-session_start();
-
-if (!isset($_SESSION["id_cliente"])) {
-
-    header("Location: login.php");
-    exit();
-
-}
-
-if ($_SESSION["tipo_usuario"] !== "Administrador") {
-
-    header("Location: home-adm.php");
-    exit();
-
-}
-
-?>
 <!DOCTYPE html>
 <html lang="pt-br">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editar produto</title>
+    <title>Adicionar produto</title>
 
-    <!-- CSS do  e cabeçalho já existentes -->
+    <link rel="stylesheet" href="./css/header-adm.css">
     <link rel="stylesheet" href="./css/menu-lateral.css">
-    <link rel="stylesheet" href="./css/header.css">
-
-    <!-- CSS da página -->
     <link rel="stylesheet" href="./css/adicionar-produtos.css">
     <link rel="shortcut icon" href="./image/icon.png" type="image/x-icon">
 </head>
@@ -227,7 +196,7 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
 
             <!-- TÍTULO -->
             <div class="titulo-editar">
-                <h1>Editar produto</h1>
+                <h1>Adicionar produto</h1>
                 <img src="./image/bolsa-produtos.png" alt="Produtos">
             </div>
 
@@ -312,32 +281,25 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
                         </div>
 
                         <div class="campo">
-                            <label for="tamanho">Tamanho do produto</label>
-
-                            <select name="tamanho" id="tamanho">
-                                <option value=""></option>
-                                <option value="1">P</option>
-                                <option value="2">M</option>
-                                <option value="3">G</option>
-                                <option value="4">GG</option>
-                            </select>
+                            <label for="preco">Preço</label>
+                            <input type="number" name="preco" id="preco" step="0.01" min="0.01" required>
                         </div>
 
-                        <!-- PREÇO E ESTOQUE -->
-                        <div class="campos-duplos">
-
-                            <div class="campo">
-                                <label for="preco">Preço</label>
-                                <input type="number" name="preco"
-                                    id="preco" step="0.01">
+                        <div class="campo campo-estoque-variantes">
+                            <span>Estoque por tamanho</span>
+                            <div class="estoque-variantes">
+                                <?php foreach ($tamanhosEstoque as $tamanho): ?>
+                                    <?php
+                                    $idTamanho = (int) $tamanho["id_tamanho"];
+                                    $valorEstoque = $valoresEstoqueFormulario[$idTamanho] ?? "0";
+                                    if (!is_scalar($valorEstoque)) $valorEstoque = "0";
+                                    ?>
+                                    <label for="estoque-<?= $idTamanho ?>">
+                                        <?= htmlspecialchars($tamanho["sigla"], ENT_QUOTES, "UTF-8") ?>
+                                        <input type="number" name="estoque[<?= $idTamanho ?>]" id="estoque-<?= $idTamanho ?>" min="0" step="1" value="<?= htmlspecialchars((string) $valorEstoque, ENT_QUOTES, "UTF-8") ?>" required>
+                                    </label>
+                                <?php endforeach; ?>
                             </div>
-
-                            <div class="campo">
-                                <label for="estoque">Estoque</label>
-                                <input type="number" name="estoque"
-                                    id="estoque">
-                            </div>
-
                         </div>
 
                         <!-- STATUS -->
@@ -383,7 +345,7 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
             </form>
 
             <?php if ($mensagem_erro): ?>
-                <p><?= $mensagem_erro ?></p>
+                <p class="mensagem-erro" role="alert"><?= htmlspecialchars($mensagem_erro, ENT_QUOTES, "UTF-8") ?></p>
             <?php endif; ?>
 
         </div>

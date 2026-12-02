@@ -432,7 +432,6 @@
 }
 @media (max-width: 400px) {
     .header-navegacao, .header-acoes { gap: 0; }
-    .header .header-conta { display: none; }
     .header .menu-link, .header a, .header-busca-toggle { width: 36px; }
     .header .header-logo { width: clamp(72px, 24vw, 96px); }
     .header-acoes img, .header-busca-toggle img { width: 25px; height: 25px; }

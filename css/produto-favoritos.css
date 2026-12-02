@@ -30,11 +30,35 @@
 }
 
 .produto-galeria {
+    display: block;
+    width: 100%;
     min-width: 0;
     max-height: 650px;
     overflow: hidden;
+    padding: 0;
+    border: 0;
     border-radius: 8px;
     background: #e4d8c6;
+    color: inherit;
+    cursor: zoom-in;
+    text-align: left;
+}
+
+.produto-galeria:focus-visible {
+    outline: 3px solid #8c6f3a;
+    outline-offset: 4px;
+}
+
+.produto-sem-imagem {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    place-items: center;
+    padding: 12px;
+    color: #6f6253;
+    font-size: 13px;
+    text-align: center;
 }
 
 .produto-galeria img {
@@ -45,6 +69,55 @@
     max-height: 650px;
     object-fit: cover;
     object-position: center 35%;
+}
+
+.produto-visualizador {
+    position: fixed;
+    width: min(94vw, 1100px);
+    max-width: none;
+    max-height: 94vh;
+    margin: auto;
+    padding: clamp(18px, 4vw, 48px);
+    overflow: auto;
+    border: 1px solid rgba(214, 183, 122, 0.6);
+    border-radius: 8px;
+    background: #100e0b;
+    color: #fffaf1;
+}
+
+.produto-visualizador::backdrop {
+    background: rgba(0, 0, 0, 0.86);
+}
+
+.produto-visualizador img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: calc(94vh - 96px);
+    margin: 0 auto;
+    object-fit: contain;
+}
+
+.produto-visualizador-fechar {
+    position: sticky;
+    top: 0;
+    display: grid;
+    width: 42px;
+    height: 42px;
+    margin: -22px -22px 8px auto;
+    place-items: center;
+    border: 1px solid rgba(255, 250, 241, 0.55);
+    border-radius: 50%;
+    background: #100e0b;
+    color: #fffaf1;
+    cursor: pointer;
+    font-size: 28px;
+    line-height: 1;
+}
+
+.produto-visualizador-fechar:focus-visible {
+    outline: 2px solid #d6b77a;
+    outline-offset: 3px;
 }
 
 .produto-compra {
@@ -370,6 +443,17 @@
         min-height: 0;
         max-height: 520px;
         aspect-ratio: 0.8;
+    }
+
+    .produto-visualizador {
+        width: 100vw;
+        max-height: 100vh;
+        padding: 20px 12px;
+        border-radius: 0;
+    }
+
+    .produto-visualizador img {
+        max-height: calc(100vh - 88px);
     }
 
     .produto-compra {

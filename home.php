@@ -46,7 +46,7 @@
 
             <div class="colecoes-grade">
                 <a class="card-colecao reveal" data-curtain style="--i:0" href="./catalogo.php?categoria=Feminino">
-                    <img src="./image/card_feminino_820x700.png" alt="Mulher vestindo um look elegante feminino"
+                    <img src="./image/card_feminino.png" alt="Mulher vestindo um look elegante feminino"
                         width="820" height="700" loading="lazy" decoding="async">
                     <span class="card-colecao-conteudo">
                         <span class="card-colecao-titulo">Feminino</span>

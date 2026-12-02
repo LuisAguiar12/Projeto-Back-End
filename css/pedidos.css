@@ -152,6 +152,11 @@ body {
     color: #555;
 }
 
+.cancelado {
+    background: #f3c7c2;
+    color: #842b24;
+}
+
 /* AÇÕES */
 
 .acao {
@@ -163,8 +168,8 @@ body {
 }
 
 main {
-    margin-left: 340px;
-    
+    margin-left: var(--largura-menu, 340px);
+    width: calc(100% - var(--largura-menu, 340px));
     padding: 20px;
 }
 

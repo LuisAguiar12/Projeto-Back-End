@@ -4,11 +4,15 @@
     font-family: 'Inter', sans-serif;
 }
 
+:root {
+    --largura-menu: 340px;
+}
+
 .header{
     display: flex;
     background-color: black;
     flex-direction: column;
-    width: 340px;
+    width: var(--largura-menu);
     position: fixed;
     top: 0;
     left: 0;
@@ -22,6 +26,20 @@
     }
     
 }
+
+.img-header {
+    display: flex;
+    justify-content: center;
+    padding: 28px 16px;
+}
+
+.img-header img {
+    display: block;
+    max-width: 100%;
+    max-height: 76px;
+    object-fit: contain;
+}
+
 .telas{
     display: flex;
     margin-top: 30px;
@@ -30,7 +48,7 @@
     height: 50px;
     width: 100%;
     padding-left: 8px;
-    h1{
+    span{
         font-size: 20px;
         font-weight: 200;
     }
@@ -50,7 +68,7 @@
     gap: 10px; 
     margin-top: auto;
     margin-bottom: 20px;
-    h1{
+    span{
          font-size: 25px;
         font-weight: 300;
     }
@@ -88,4 +106,48 @@
 .titulo-pagina svg {
     width: 35px;
     height: 35px;
+}
+
+@media (max-width: 900px) {
+    :root {
+        --largura-menu: 76px;
+    }
+
+    .header {
+        align-items: center;
+    }
+
+    .img-header {
+        padding: 18px 8px;
+    }
+
+    .img-header img {
+        width: 52px;
+    }
+
+    .telas-adm {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .telas {
+        justify-content: center;
+        padding-left: 0;
+    }
+
+    .telas span,
+    .sair span {
+        display: none;
+    }
+
+    .ativo {
+        width: 56px;
+        padding: 10px;
+    }
+
+    .sair {
+        justify-content: center;
+        margin-left: 0;
+        padding-left: 0;
+    }
 }

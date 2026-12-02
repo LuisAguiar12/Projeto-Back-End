@@ -1,124 +1,35 @@
 <?php
-$produtos = [
-    (object) [
-        "id_produto" => 1,
-        "nome" => "Blazer Slim Fit",
-        "descricao" => "Blazer masculino de corte slim",
-        "preco" => 399.90,
-        "id_genero" => 1,
-        "id_categoria" => 1,
-        "genero" => "Masculino",
-        "categoria" => "Blazer",
-        "imagem" => "./image/imagens_catalogo/Bleazer Zibelini (Masculino).png",
-    ],
-    (object) [
-        "id_produto" => 2,
-        "nome" => "Blazer Feminino Alfaiataria",
-        "descricao" => "Blazer feminino elegante",
-        "preco" => 349.90,
-        "id_genero" => 2,
-        "id_categoria" => 1,
-        "genero" => "Feminino",
-        "categoria" => "Blazer",
-        "imagem" => "./image/imagens_catalogo/Blazer Alfaiataria (Femenino).png",
-    ],
-    (object) [
-        "id_produto" => 3,
-        "nome" => "Blazer Unissex Casual",
-        "descricao" => "Blazer casual de modelagem reta",
-        "preco" => 299.90,
-        "id_genero" => 3,
-        "id_categoria" => 1,
-        "genero" => "Unisex",
-        "categoria" => "Blazer",
-        "imagem" => "./image/imagens_catalogo/Camurça Italiana.png",
-    ],
-    (object) [
-        "id_produto" => 4,
-        "nome" => "Calça Social Masculina",
-        "descricao" => "Calça social de alfaiataria",
-        "preco" => 189.90,
-        "id_genero" => 1,
-        "id_categoria" => 2,
-        "genero" => "Masculino",
-        "categoria" => "Calça",
-        "imagem" => "./image/imagens_catalogo/Terno de linho (masculino).png",
-    ],
-    (object) [
-        "id_produto" => 5,
-        "nome" => "Calça Jeans Feminina",
-        "descricao" => "Calça jeans de cintura alta",
-        "preco" => 159.90,
-        "id_genero" => 2,
-        "id_categoria" => 2,
-        "genero" => "Feminino",
-        "categoria" => "Calça",
-        "imagem" => "./image/imagens_catalogo/Macacao alfaiataria (Feminino).png",
-    ],
-    (object) [
-        "id_produto" => 6,
-        "nome" => "Calça Jogger Unissex",
-        "descricao" => "Calça jogger confortável",
-        "preco" => 129.90,
-        "id_genero" => 3,
-        "id_categoria" => 2,
-        "genero" => "Unisex",
-        "categoria" => "Calça",
-        "imagem" => "./image/imagens_catalogo/Pelica Capuccino.png",
-    ],
-    (object) [
-        "id_produto" => 7,
-        "nome" => "Terno Masculino Clássico",
-        "descricao" => "Terno completo de alfaiataria",
-        "preco" => 899.90,
-        "id_genero" => 1,
-        "id_categoria" => 3,
-        "genero" => "Masculino",
-        "categoria" => "Terno",
-        "imagem" => "./image/imagens_catalogo/Smoking Velvet Verde.png",
-    ],
-    (object) [
-        "id_produto" => 8,
-        "nome" => "Terno Feminino Slim",
-        "descricao" => "Terno feminino moderno",
-        "preco" => 799.90,
-        "id_genero" => 2,
-        "id_categoria" => 3,
-        "genero" => "Feminino",
-        "categoria" => "Terno",
-        "imagem" => "./image/imagens_catalogo/Sobretudo Cashmere (Feminino).png",
-    ],
-    (object) [
-        "id_produto" => 9,
-        "nome" => "Blusa Social Masculina",
-        "descricao" => "Blusa social de manga longa",
-        "preco" => 139.90,
-        "id_genero" => 1,
-        "id_categoria" => 4,
-        "genero" => "Masculino",
-        "categoria" => "Blusa",
-        "imagem" => "./image/imagens_catalogo/Suéter Cashmere (Masculino).png",
-    ],
-    (object) [
-        "id_produto" => 10,
-        "nome" => "Blusa Feminina Básica",
-        "descricao" => "Blusa feminina de algodão",
-        "preco" => 89.90,
-        "id_genero" => 2,
-        "id_categoria" => 4,
-        "genero" => "Feminino",
-        "categoria" => "Blusa",
-        "imagem" => "./image/imagens_catalogo/Vestido Drapeado Bordo.png",
-    ],
-    (object) [
-        "id_produto" => 11,
-        "nome" => "Blusa Unissex Oversized",
-        "descricao" => "Blusa oversized de algodão",
-        "preco" => 119.90,
-        "id_genero" => 3,
-        "id_categoria" => 4,
-        "genero" => "Unisex",
-        "categoria" => "Blusa",
-        "imagem" => "./image/imagens_catalogo/Alfaiataria Terracota.png",
-    ],
-];
+require_once __DIR__ . "/conexao.php";
+
+$sqlProdutos = "
+    SELECT
+        p.id_produto,
+        p.nome,
+        p.descricao,
+        p.preco,
+        p.id_genero,
+        p.id_categoria,
+        g.nome AS genero,
+        c.nome AS categoria,
+        (
+            SELECT pi.url_imagem
+            FROM produtos_imagens pi
+            WHERE pi.id_produto = p.id_produto
+            ORDER BY pi.id_produtos_imagem
+            LIMIT 1
+        ) AS imagem
+    FROM produtos p
+    INNER JOIN generos g ON g.id_genero = p.id_genero
+    INNER JOIN categorias c ON c.id_categoria = p.id_categoria
+    WHERE p.status = 'Ativo'
+    ORDER BY p.id_produto
+";
+
+$resultadoProdutos = $conn->query($sqlProdutos);
+$produtos = [];
+while ($produto = $resultadoProdutos->fetch_assoc()) {
+    $produto["id_produto"] = (int) $produto["id_produto"];
+    $produto["id_genero"] = (int) $produto["id_genero"];
+    $produto["id_categoria"] = (int) $produto["id_categoria"];
+    $produtos[] = (object) $produto;
+}

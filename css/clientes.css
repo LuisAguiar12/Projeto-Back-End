@@ -13,8 +13,8 @@ body {
 
 /* ÁREA PRINCIPAL */
 .conteudo {
-    margin-left: 360px;
-    width: calc(100% - 360px);
+    margin-left: var(--largura-menu, 340px);
+    width: calc(100% - var(--largura-menu, 340px));
     min-height: 100vh;
 }
 

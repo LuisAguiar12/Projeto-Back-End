@@ -138,6 +138,26 @@ body {
     width: 65%;
 }
 
+.feedback {
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.feedback-erro {
+    border: 1px solid rgba(255, 143, 143, 0.45);
+    background: rgba(116, 28, 28, 0.55);
+    color: #ffe1e1;
+}
+
+.feedback-sucesso {
+    border: 1px solid rgba(126, 211, 140, 0.45);
+    background: rgba(24, 83, 42, 0.55);
+    color: #e0ffe5;
+}
+
 
 /* ========================================
    GRUPOS DE INPUT

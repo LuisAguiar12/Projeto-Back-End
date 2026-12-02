@@ -12,8 +12,8 @@ body {
 
 
 .dashboard-content {
-    width: 75%;
-    margin-left: 25%;
+    width: calc(100% - var(--largura-menu, 340px));
+    margin-left: var(--largura-menu, 340px);
     max-width: 100%;
     padding: 12px 18px;
     background-color: #f1eae0;
@@ -94,6 +94,34 @@ section p {
     border-radius: 5px;
     min-height: 300px;
     overflow: hidden;
+}
+
+@media (max-width: 1000px) {
+    .dashboard-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-tables {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    section h1 {
+        font-size: 42px;
+    }
+}
+
+@media (max-width: 600px) {
+    .dashboard-content {
+        padding: 12px;
+    }
+
+    .dashboard-cards {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    section h1 {
+        font-size: 32px;
+    }
 }
 
 

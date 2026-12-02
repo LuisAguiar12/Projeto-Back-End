@@ -1,6 +1,18 @@
 <?php
+require_once __DIR__ . "/data/admin_auth.php";
+exigirAdministrador();
+require __DIR__ . "/data/conexao.php";
 
-require "data/conexao.php";
+if (!isset($_SESSION["token_admin"]) || !is_string($_SESSION["token_admin"])) {
+    $_SESSION["token_admin"] = bin2hex(random_bytes(32));
+}
+
+$pesquisa = $_GET["pesquisa"] ?? "";
+if (!is_string($pesquisa)) {
+    $pesquisa = "";
+}
+$pesquisa = trim($pesquisa);
+$busca = "%" . $pesquisa . "%";
 
 $sql = "SELECT
     produtos.id_produto,
@@ -33,9 +45,13 @@ LEFT JOIN (
 ) AS estoque_total
     ON produtos.id_produto = estoque_total.id_produto
 
+WHERE (? = '' OR produtos.nome LIKE ?)
 ORDER BY produtos.id_produto DESC";
 
-$resultado = $conn->query($sql);
+$stmtProdutos = $conn->prepare($sql);
+$stmtProdutos->bind_param("ss", $pesquisa, $busca);
+$stmtProdutos->execute();
+$resultado = $stmtProdutos->get_result();
 
 // BUSCAR TODAS AS IMAGENS DOS PRODUTOS
 $sql_imagens = "SELECT id_produto, url_imagem
@@ -55,25 +71,6 @@ if (!$resultado) {
 }
 
 ?>
-<?php
-
-session_start();
-
-if (!isset($_SESSION["id_cliente"])) {
-
-    header("Location: login.php");
-    exit();
-
-}
-
-if ($_SESSION["tipo_usuario"] !== "Administrador") {
-
-    header("Location: home-adm.php");
-    exit();
-
-}
-
-?>
 
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -83,6 +80,7 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Produtos</title>
     <link rel="stylesheet" href="./css/menu-lateral.css">
+    <link rel="stylesheet" href="./css/header-adm.css">
     <link rel="stylesheet" href="./css/pedidos.css">
     <link rel="stylesheet" href="./css/produtos.css">
     <link rel="stylesheet" href="css/modal-produto.css">
@@ -104,6 +102,12 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
                 <h1>Produtos</h1>
                 <img src="./image/bolsa-produtos.png" alt="" class="imagemTitulo">
             </div>
+
+            <?php if (($_GET["sucesso"] ?? "") === "excluido"): ?>
+                <p class="mensagem-sucesso" role="status">Produto excluído com sucesso.</p>
+            <?php elseif (isset($_GET["erro"])): ?>
+                <p class="mensagem-erro" role="alert">Não foi possível concluir a operação do produto.</p>
+            <?php endif; ?>
 
             <!-- ABAS -->
 
@@ -167,7 +171,6 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
                         </tr>
                     </thead>
 
-                    <tbody>
                     <tbody>
 
                         <?php if ($resultado->num_rows > 0): ?>
@@ -262,6 +265,9 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
                         <?php endif; ?>
 
                     </tbody>
+                </table>
+            </div>
+        </div>
     </main>
 
     <!-- MODAL -->
@@ -330,10 +336,10 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
 
                     </a>
 
-                    <a href="#" id="btnExcluir" class="btn-excluir"
-                        onclick="return confirmarExclusao(event)">
+                    <button type="button" id="btnExcluir" class="btn-excluir"
+                        onclick="confirmarExclusao(event)">
                         Excluir produto
-                    </a>
+                    </button>
 
                 </div>
 
@@ -342,6 +348,11 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
         </div>
 
     </div>
+
+    <form id="formExcluirProduto" action="./excluir-produto.php" method="post" hidden>
+        <input type="hidden" name="token_admin" value="<?= htmlspecialchars($_SESSION["token_admin"], ENT_QUOTES, "UTF-8") ?>">
+        <input type="hidden" name="id" id="excluirId">
+    </form>
 
     <script src="./js/produtos.js"></script>
 </body>

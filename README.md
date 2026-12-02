@@ -28,6 +28,8 @@ O projeto contempla a apresentação de produtos, navegação pelo catálogo, ge
 - [ ] Exibição de QR Code Pix.
 - [ ] Temporizador para finalização do pedido.
 - [ ] Simulação de conclusão da compra.
+- [x] Área autenticada para consultar e atualizar os próprios dados da conta.
+- [x] Login obrigatório para acessar o carrinho e o pagamento.
 
 > **Observação:** os itens devem ser atualizados conforme a implementação real do projeto. A finalização por temporizador ou pelo botão "Já Paguei" representa uma simulação acadêmica, não uma confirmação bancária real.
 
@@ -78,6 +80,17 @@ cd Lewis
 ### Executar
 
 Configure o ambiente de execução conforme as tecnologias e dependências utilizadas no projeto.
+
+Antes de usar o cadastro em uma instalação existente, execute uma vez a migração [data/migration_senha_hash.sql](data/migration_senha_hash.sql) no banco `lewis`. Ela amplia a coluna de senha para armazenar hashes; contas antigas continuam podendo entrar e terão a senha atualizada para hash após o login.
+
+Para preparar os fluxos da loja em uma instalação existente, execute uma vez, nesta ordem, no banco `lewis`:
+
+1. [data/migration_carrinho.sql](data/migration_carrinho.sql)
+2. [data/migration_pedidos.sql](data/migration_pedidos.sql)
+3. [data/migration_pagamento_pix.sql](data/migration_pagamento_pix.sql)
+4. [data/migration_estoque_por_tamanho.sql](data/migration_estoque_por_tamanho.sql)
+
+A migração de estoque consolida linhas repetidas por produto/tamanho mantendo uma quantidade existente, sem somá-las, cria quantidades zero para tamanhos ausentes e adiciona uma restrição única por variante. Execute cada migração somente uma vez.
 
 ## Pagamento via Pix
 

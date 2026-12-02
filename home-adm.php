@@ -1,19 +1,24 @@
 <?php
-require "./data/conexao.php";
+require_once __DIR__ . "/data/admin_auth.php";
+exigirAdministrador();
+require __DIR__ . "/data/conexao.php";
 
 /* =====================================
    1. VENDAS TOTAIS
 ===================================== */
 
 $sqlVendas = "
-    SELECT COALESCE(SUM(valor_total), 0) AS total_vendas
-    FROM pedidos
-    WHERE LOWER(TRIM(status_pedido)) IN (
-        'pago',
-        'em separação',
-        'enviado',
-        'entregue'
-    )
+    SELECT
+        COALESCE((
+            SELECT SUM(valor_total)
+            FROM pedidos
+            WHERE LOWER(TRIM(status_pedido)) IN ('pago', 'em separação', 'enviado', 'entregue')
+        ), 0) +
+        COALESCE((
+            SELECT SUM(total)
+            FROM pedidos_visitantes
+            WHERE status_pagamento IN ('pago', 'confirmado')
+        ), 0) AS total_vendas
 ";
 
 $resultadoVendas = $conn->query($sqlVendas);
@@ -43,14 +48,25 @@ $totalClientes = $clientes->total_clientes;
 ===================================== */
 
 $sqlPedidos = "
-    SELECT COUNT(*) AS total_pedidos
-    FROM pedidos
+    SELECT
+        (SELECT COUNT(*) FROM pedidos) +
+        (SELECT COUNT(*) FROM pedidos_visitantes) AS total_pedidos
 ";
 
 $resultadoPedidos = $conn->query($sqlPedidos);
 $pedidos = $resultadoPedidos->fetch_object();
 
 $totalPedidos = $pedidos->total_pedidos;
+
+$sqlProdutosVendidos = "
+    SELECT COALESCE(SUM(itens.quantidade), 0) AS total
+    FROM itens_pedido_visitante itens
+    INNER JOIN pedidos_visitantes pedidos
+        ON pedidos.id_pedido = itens.id_pedido
+    WHERE pedidos.status_pagamento IN ('pago', 'confirmado')
+";
+$resultadoProdutosVendidos = $conn->query($sqlProdutosVendidos);
+$produtosVendidos = (int) $resultadoProdutosVendidos->fetch_object()->total;
 
 
 /* =====================================
@@ -148,8 +164,8 @@ $totalVendasFormatado = number_format(
                 </div>
 
                 <div class="info-card">
-                    <span>PRODUTOS VENDIDOS</span>
-                    <h2>—</h2>
+                    <span>ITENS EM PEDIDOS DE VISITANTES</span>
+                    <h2><?= $produtosVendidos ?></h2>
                 </div>
 
             </section>

@@ -1,11 +1,19 @@
 
 <?php
+require_once __DIR__ . "/data/admin_auth.php";
+exigirAdministrador();
+require __DIR__ . "/data/conexao.php";
 
-require "./data/conexao.php";
+$tokenEnviado = $_POST["token_admin"] ?? "";
+$tokenSessao = $_SESSION["token_admin"] ?? "";
+if ($_SERVER["REQUEST_METHOD"] !== "POST" || !is_string($tokenSessao) || !is_string($tokenEnviado) || !hash_equals($tokenSessao, $tokenEnviado)) {
+    header("Location: produtos.php?erro=acao_invalida", true, 303);
+    exit;
+}
 
-$id = (int) ($_GET["id"] ?? 0);
+$id = filter_var($_POST["id"] ?? null, FILTER_VALIDATE_INT);
 
-if ($id <= 0) {
+if ($id === false || $id <= 0) {
     header("Location: produtos.php?erro=id_invalido");
     exit;
 }
@@ -40,8 +48,9 @@ try {
     header("Location: produtos.php?sucesso=excluido");
     exit;
 
-} catch (Exception $e) {
+} catch (Throwable $e) {
     $conn->rollback();
+    error_log("Falha ao excluir produto: " . $e->getMessage());
 
     header("Location: produtos.php?erro=excluir");
     exit;

@@ -543,21 +543,23 @@
 /* ---------------- Cortinas arquitetônicas de imagem ---------------- */
 
 .motion-ready [data-curtain] {
-    clip-path: inset(100% 0 0 0);
-    transition: clip-path 1050ms var(--curva-editorial) var(--reveal-delay, 0ms);
-    will-change: clip-path;
+    opacity: 0;
+    transition: opacity 1050ms var(--curva-editorial) var(--reveal-delay, 0ms);
+    will-change: opacity;
 }
 
 .motion-ready [data-curtain].image-visible {
-    clip-path: inset(0% 0 0 0);
+    opacity: 1;
 }
 
 .motion-ready [data-curtain]>img {
+    clip-path: inset(100% 0 0 0);
     transform: scale(1.14);
-    transition: transform 1350ms var(--curva-editorial) var(--reveal-delay, 0ms), filter 700ms ease;
+    transition: clip-path 1050ms var(--curva-editorial) var(--reveal-delay, 0ms), transform 1350ms var(--curva-editorial) var(--reveal-delay, 0ms), filter 700ms ease;
 }
 
 .motion-ready [data-curtain].image-visible>img {
+    clip-path: inset(0% 0 0 0);
     transform: scale(1);
 }
 

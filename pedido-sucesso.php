@@ -1,4 +1,10 @@
 <?php
+require_once __DIR__ . "/data/auth.php";
+$idPedidoRetorno = filter_var($_GET["pedido"] ?? null, FILTER_VALIDATE_INT);
+$destinoSucesso = $idPedidoRetorno !== false && $idPedidoRetorno > 0
+    ? "pedido-sucesso.php?pedido=" . $idPedidoRetorno
+    : "carrinho.php";
+exigirCliente($destinoSucesso);
 require __DIR__ . "/data/sessao_carrinho.php";
 
 function escaparSucessoPedido($valor)

@@ -5,21 +5,62 @@
 }
 .info-adm{
     display: flex;
-    margin-left: 30%;
+    width: calc(100% - var(--largura-menu, 340px));
+    margin-left: var(--largura-menu, 340px);
+    padding: 0 28px;
+    box-sizing: border-box;
     align-items: center;
-    height: 100px;
+    min-height: 100px;
     color: white;
-    
-    justify-content: space-around;
-    input{
-        width: 800px ;
-        height: 50px;
-        padding:20px;
-        border-radius: 10px;
-        border: 2px solid gray;
-        background-color: #F2EBE1;
+    justify-content: space-between;
+    gap: 24px;
+}
 
-    }
+.admin-busca {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    max-width: 800px;
+}
+
+.visualmente-oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.admin-busca input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    height: 50px;
+    padding: 0 20px;
+    border-radius: 10px 0 0 10px;
+    border: 2px solid gray;
+    border-right: 0;
+    background-color: #F2EBE1;
+}
+
+.admin-busca button {
+    padding: 0 18px;
+    border: 2px solid gray;
+    border-radius: 0 10px 10px 0;
+    background: #d9b979;
+    color: #242424;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.admin-busca button:focus-visible,
+.admin-busca input:focus-visible {
+    outline: 3px solid #8a6428;
+    outline-offset: 2px;
 }
 .info{
     align-items: center;
@@ -27,6 +68,7 @@
     
     gap: 10px;
     margin-left: 20px;
+    flex-shrink: 0;
     img{
         width: 70px;
         height: 70px;
@@ -44,12 +86,55 @@
     border: 1px solid gray;
     margin-top: 10px;
 }
-a{
+.info-adm a {
     display: flex;
     text-decoration: none;
     cursor: pointer;
     font-weight: 700;
     font-size: 17px;
-    margin-left: 10px;
+    margin-left: 0;
     color:rgb(96, 94, 94);
+}
+
+@media (max-width: 900px) {
+    .info-adm {
+        min-height: 80px;
+        padding: 0 14px;
+        gap: 12px;
+    }
+
+    .info img {
+        width: 52px;
+        height: 52px;
+    }
+
+    .info {
+        gap: 8px;
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .info-adm {
+        min-height: 68px;
+    }
+
+    .info img {
+        width: 40px;
+        height: 40px;
+    }
+
+    .nomes {
+        display: none;
+    }
+
+    .admin-busca input {
+        height: 42px;
+        padding: 0 10px;
+    }
+
+    .admin-busca button {
+        padding: 0 10px;
+        font-size: 12px;
+    }
 }

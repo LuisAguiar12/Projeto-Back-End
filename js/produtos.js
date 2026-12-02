@@ -40,8 +40,7 @@ function abrirModal(botao) {
     document.getElementById("btnEditar").href =
         "editar-produto.php?id=" + id;
 
-    document.getElementById("btnExcluir").href =
-    "excluir-produto.php?id=" + id;
+    document.getElementById("excluirId").value = id;
 
 
     // IMAGEM PRINCIPAL
@@ -183,11 +182,10 @@ filtroStatus.addEventListener("change", filtrarProdutos);
 function confirmarExclusao(event) {
     event.preventDefault();
 
-    const link = document.getElementById("btnExcluir");
     const confirmar = confirm("Tem certeza que deseja excluir este produto?");
 
     if (confirmar) {
-        window.location.href = link.href;
+        document.getElementById("formExcluirProduto").requestSubmit();
     }
 
     return false;

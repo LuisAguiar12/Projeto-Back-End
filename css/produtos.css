@@ -255,7 +255,8 @@ body {
 }
 
 main {
-    margin-left: 360px;
+    margin-left: var(--largura-menu, 340px);
+    width: calc(100% - var(--largura-menu, 340px));
     margin-top: 0px;
     padding: 20px;
 }
@@ -325,8 +326,8 @@ main {
 
 .mensagem-sucesso,
 .mensagem-erro {
-    margin-left: 380px;
-    width: calc(100% - 400px);
+    margin-left: calc(var(--largura-menu, 340px) + 20px);
+    width: calc(100% - var(--largura-menu, 340px) - 40px);
     box-sizing: border-box;
     padding: 15px 20px;
     border-radius: 8px;
@@ -389,5 +390,28 @@ main {
 
     .modal-container {
         max-height: calc(100vh - 20px);
+    }
+
+    main {
+        padding: 14px;
+    }
+
+    .filtros {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .filtro-container,
+    .filtros > div {
+        width: 100%;
+    }
+
+    .filtro-container select,
+    .btn-adicionar {
+        width: 100%;
+    }
+
+    .tabela {
+        min-width: 760px;
     }
 }

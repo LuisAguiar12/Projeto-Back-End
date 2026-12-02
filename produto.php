@@ -63,12 +63,31 @@ $imagem = $produto !== null ? $produto->imagem : null;
             <div class="produto-detalhe">
                 <a class="produto-voltar" href="./catalogo.php" aria-label="Voltar ao catálogo">← Voltar ao catálogo</a>
 
-                <div class="produto-galeria" data-curtain>
-                    <img
-                        src="<?= escaparProduto($imagem) ?>"
-                        alt="<?= escaparProduto($produto->nome) ?>"
-                        fetchpriority="high">
-                </div>
+                <?php if ($imagem !== null && $imagem !== ""): ?>
+                    <button
+                        class="produto-galeria"
+                        type="button"
+                        data-curtain
+                        data-image-viewer-open
+                        aria-label="Ampliar imagem de <?= escaparProduto($produto->nome) ?>"
+                        aria-haspopup="dialog"
+                        aria-controls="visualizador-produto">
+                        <img
+                            src="<?= escaparProduto($imagem) ?>"
+                            alt="<?= escaparProduto($produto->nome) ?>"
+                            fetchpriority="high">
+                    </button>
+                    <dialog
+                        class="produto-visualizador"
+                        id="visualizador-produto"
+                        data-image-viewer
+                        aria-label="Imagem ampliada de <?= escaparProduto($produto->nome) ?>">
+                        <button class="produto-visualizador-fechar" type="button" data-image-viewer-close autofocus aria-label="Fechar imagem ampliada">×</button>
+                        <img src="<?= escaparProduto($imagem) ?>" alt="<?= escaparProduto($produto->nome) ?>">
+                    </dialog>
+                <?php else: ?>
+                    <div class="produto-galeria produto-sem-imagem" data-curtain>Imagem indisponível</div>
+                <?php endif; ?>
 
                 <section class="produto-compra" aria-labelledby="produto-nome">
                     <h1 id="produto-nome" data-reveal><?= escaparProduto($produto->nome) ?></h1>

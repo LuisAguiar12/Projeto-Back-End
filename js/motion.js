@@ -7,8 +7,6 @@
     const ponteiroFino = window.matchMedia('(hover: hover) and (pointer: fine)');
     let movimentoReduzido = consultaReducao.matches;
 
-    raiz.classList.add('motion-ready');
-
     const lerp = (inicio, fim, fator) => inicio + (fim - inicio) * fator;
     const limitar = (valor, minimo, maximo) => Math.min(Math.max(valor, minimo), maximo);
 
@@ -259,6 +257,8 @@
 
         elementosRevelacao().forEach((el) => observadorRevelacao.observe(el));
     }
+
+    raiz.classList.add('motion-ready');
 
     const hero = document.querySelector('.hero');
     if (hero) {
@@ -626,6 +626,18 @@
        ---------------------------------------------------------- */
 
     const alvosMagneticos = document.querySelectorAll('.editorial-cta, .botao-adicionar-carrinho, .botao-comprar-agora, .carrinho-finalizar, .carrinho-continuar, .botao-finalizar-pedido, .carrinho-vazio a, .produto-favorito button, .favorito-remover button, .produto-favoritar button, .catalogo-busca button, .busca-site button, .botao-voltar-catalogo, .produto-voltar, .produto-tamanhos label, .header .menu-link, .header .header-acoes a, .header .header-busca-toggle');
+
+    document.querySelectorAll('[data-image-viewer-open]').forEach((botao) => {
+        const visualizador = document.getElementById(botao.getAttribute('aria-controls'));
+        if (!visualizador || typeof visualizador.showModal !== 'function') return;
+
+        const fechar = visualizador.querySelector('[data-image-viewer-close]');
+        botao.addEventListener('click', () => visualizador.showModal());
+        fechar?.addEventListener('click', () => visualizador.close());
+        visualizador.addEventListener('click', (evento) => {
+            if (evento.target === visualizador) visualizador.close();
+        });
+    });
 
     if (ponteiroFino.matches && !movimentoReduzido) {
         alvosMagneticos.forEach((controle) => {
