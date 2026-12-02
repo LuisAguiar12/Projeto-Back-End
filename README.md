@@ -110,8 +110,11 @@ Este projeto está em desenvolvimento e pode receber atualizações de interface
 ## Autor
 
 **Vitor Hugo Araujo de Souza**
+
 **Matheu Henrique de Oliveira Chioda**
+
 **Luis Aguiar**
+
 **Ketalyn Vale**
 
 Desenvolvimento de Sistemas - SENAI.
