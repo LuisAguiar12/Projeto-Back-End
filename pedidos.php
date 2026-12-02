@@ -277,13 +277,13 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
 
                 <h2>Detalhes do pedido</h2>
 
-<<<<<<< HEAD
+
             <h2 class="precom" id="modalPreco">
                 R$ 0,00
             </h2>
-=======
+
                 <h1 id="modalNumero">Pedido #0</h1>
->>>>>>> 49b35045171d166881d8aa5598a2f901ebeb47ce
+
 
                 <h2 class="preco" id="modalPreco">
                     R$ 0,00

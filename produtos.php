@@ -57,7 +57,6 @@ if (!$resultado) {
 ?>
 <?php
 
-<<<<<<< HEAD
 session_start();
 
 if (!isset($_SESSION["id_cliente"])) {
@@ -75,20 +74,7 @@ if ($_SESSION["tipo_usuario"] !== "Administrador") {
 }
 
 ?>
-=======
-<?php if (isset($_GET["sucesso"]) && $_GET["sucesso"] === "excluido"): ?>
-    <div class="mensagem-sucesso">
-        Produto excluído com sucesso!
-    </div>
-<?php endif; ?>
 
-<?php if (isset($_GET["erro"])): ?>
-    <div class="mensagem-erro">
-        Não foi possível excluir o produto.
-    </div>
-<?php endif; ?>
-
->>>>>>> 49b35045171d166881d8aa5598a2f901ebeb47ce
 <!DOCTYPE html>
 <html lang="pt-br">
 

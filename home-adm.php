@@ -122,17 +122,12 @@ $totalVendasFormatado = number_format(
     <main class="dashboard-content">
         <div class="dashboard">
 
-<<<<<<< HEAD
+
     <section >
         <h1>Olá, <span><?= htmlspecialchars($_SESSION["nome"] ?? "Administrador") ?>!</span></h1>
         <p>Aqui está um resumo da sua loja.</p>
     </section>
-=======
-            <section>
-                <h1>Olá, <span>Maria!</span></h1>
-                <p>Aqui está um resumo da sua loja.</p>
-            </section>
->>>>>>> 49b35045171d166881d8aa5598a2f901ebeb47ce
+
 
 
             <section class="dashboard-cards">

@@ -8,7 +8,7 @@
     display: flex;
     background-color: black;
     flex-direction: column;
-    width: 380px;
+    width: 340px;
     position: fixed;
     top: 0;
     left: 0;
@@ -31,14 +31,14 @@
     width: 100%;
     padding-left: 8px;
     h1{
-        font-size: 23px;
+        font-size: 20px;
         font-weight: 200;
     }
 }
 .telas-adm{  
     margin-left:30px;
     img{
-        width:41px;
+        width:35px;
         
     }
 }
@@ -51,11 +51,11 @@
     margin-top: auto;
     margin-bottom: 20px;
     h1{
-         font-size: 27px;
+         font-size: 25px;
         font-weight: 300;
     }
     img{
-        width: 30px;
+        width: 35px;
     }
     
 }

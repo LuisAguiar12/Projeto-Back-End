@@ -8,12 +8,12 @@
 
 body {
     background: #F2EADF;
-    padding: 35px;
     color: #333;
 }
 
 .container {
-    width: 100%;
+    width: 97%;
+    margin-left: auto;
 }
 
 
