@@ -1,15 +1,120 @@
-# Projeto-Back-End
+# Lewis
 
-## Carrinho
+<p align="center">
+  <strong>Uma experiência de compra moderna, elegante e intuitiva.</strong>
+</p>
 
-O carrinho de visitante é persistido no MySQL e associado a uma chave aleatória da sessão do navegador. Depois de importar as tabelas principais do banco Lewis, aplique `data/migration_carrinho.sql` para criar `carrinhos_visitantes`. Os itens usam os produtos, tamanhos e estoques existentes no banco.
+<p align="center">
+  Projeto de desenvolvimento web de uma loja virtual, com foco em design premium, experiência do usuário e funcionalidades de comércio eletrônico.
+</p>
 
-## Checkout e pedidos
+---
 
-A finaliza??o de compra usa `data/migration_pedidos.sql` para criar as tabelas `pedidos_visitantes` e `itens_pedido_visitante`. Importe esse arquivo ap?s a migra??o do carrinho. O checkout registra os dados de entrega e a forma de pagamento escolhida, valida e baixa o estoque em uma transa??o e preserva o pedido no banco. A loja ainda est? em modo de demonstra??o: sem gateway, nenhuma cobran?a real ? processada; cart?o n?o ? coletado nem armazenado.
+## Sobre o projeto
 
-## Pagamento Pix demonstrativo
+O **Lewis** é um projeto de desenvolvimento web que busca oferecer uma experiência de navegação e compra moderna, combinando uma identidade visual sofisticada com uma interface intuitiva e responsiva.
 
-Depois das migrações do carrinho e dos pedidos, execute `data/migration_pagamento_pix.sql` uma única vez para adicionar prazo, estado de finalização e proteção contra pedidos repetidos. O prazo inicial é de 20 minutos e fica salvo no pedido. O QR estático original em `image/qrcode.png` não contém valor; confira o total do pedido separadamente.
+O projeto contempla a apresentação de produtos, navegação pelo catálogo, gerenciamento do carrinho e um fluxo de finalização de compra com pagamento via Pix.
 
-O botão “Já Paguei” e o término do prazo finalizam o pedido como `pago` apenas para a simulação acadêmica. A expiração é processada com a página aberta ou no próximo acesso ao pedido; esta aplicação não configura um scheduler para processamento em segundo plano. Essa finalização não confirma o recebimento bancário de um Pix.
+## Funcionalidades
+
+- [x] Interface visual com identidade própria.
+- [x] Layout responsivo.
+- [ ] Navegação entre páginas e seções.
+- [ ] Catálogo de produtos.
+- [ ] Carrinho de compras.
+- [ ] Formulário de identificação do comprador.
+- [ ] Página de pagamento via Pix.
+- [ ] Exibição de QR Code Pix.
+- [ ] Temporizador para finalização do pedido.
+- [ ] Simulação de conclusão da compra.
+
+> **Observação:** os itens devem ser atualizados conforme a implementação real do projeto. A finalização por temporizador ou pelo botão "Já Paguei" representa uma simulação acadêmica, não uma confirmação bancária real.
+
+## Tecnologias utilizadas
+
+As tecnologias utilizadas neste projeto devem ser documentadas conforme a implementação atual.
+
+- **Frontend:** [Preencher]
+- **Backend:** [Preencher]
+- **Banco de dados:** [Preencher]
+- **Ferramentas:** [Preencher]
+
+## Estrutura do projeto
+
+A estrutura de diretórios será documentada conforme a organização atual do repositório.
+
+```text
+Lewis/
+├── assets/
+├── css/
+├── js/
+├── index.php
+└── README.md
+```
+
+> A estrutura acima é ilustrativa. Atualize os nomes e diretórios para corresponder aos arquivos reais do projeto.
+
+## Como executar o projeto
+
+### Pré-requisitos
+
+- Git instalado.
+- Editor de código de sua preferência.
+- Ambiente de execução compatível com as tecnologias utilizadas pelo projeto.
+
+### Clonar o repositório
+
+```bash
+git clone URL_DO_REPOSITORIO
+```
+
+### Acessar a pasta
+
+```bash
+cd Lewis
+```
+
+### Executar
+
+Configure o ambiente de execução conforme as tecnologias e dependências utilizadas no projeto.
+
+## Pagamento via Pix
+
+O projeto possui uma proposta de fluxo de pagamento utilizando QR Code Pix.
+
+O fluxo planejado contempla:
+
+1. Preenchimento dos dados do comprador.
+2. Identificação do pedido e cálculo do valor total.
+3. Exibição do QR Code Pix.
+4. Temporizador regressivo.
+5. Opção de finalização pelo botão "Já Paguei".
+6. Redirecionamento para a página de conclusão.
+
+**Importante:** a finalização implementada para fins de demonstração não comprova o recebimento de uma transferência Pix.
+
+## Objetivos do projeto
+
+- Desenvolver uma aplicação web organizada e funcional.
+- Aplicar boas práticas de desenvolvimento.
+- Trabalhar com interfaces responsivas.
+- Aprimorar a experiência do usuário.
+- Desenvolver funcionalidades de comércio eletrônico.
+- Praticar integração entre frontend e backend.
+
+## Desenvolvimento
+
+Este projeto está em desenvolvimento e pode receber atualizações de interface, funcionalidades e estrutura conforme sua evolução.
+
+## Autor
+
+**Vitor Hugo Araujo de Souza**
+
+Desenvolvimento de Sistemas.
+
+---
+
+<p align="center">
+  Desenvolvido com dedicação para o projeto Lewis.
+</p>
