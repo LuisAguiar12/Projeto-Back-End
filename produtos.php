@@ -5,6 +5,7 @@ require "data/conexao.php";
 $sql = "SELECT
     produtos.id_produto,
     produtos.nome,
+    produtos.descricao,
     produtos.preco,
     produtos.status,
     categorias.nome AS categoria,
@@ -36,11 +37,36 @@ ORDER BY produtos.id_produto DESC";
 
 $resultado = $conn->query($sql);
 
+// BUSCAR TODAS AS IMAGENS DOS PRODUTOS
+$sql_imagens = "SELECT id_produto, url_imagem
+                FROM produtos_imagens";
+
+$resultado_imagens = $conn->query($sql_imagens);
+
+$imagens_produtos = [];
+
+while ($imagem = $resultado_imagens->fetch_assoc()) {
+
+    $imagens_produtos[$imagem["id_produto"]][] = $imagem["url_imagem"];
+}
+
 if (!$resultado) {
     die("Erro na consulta: " . $conn->error);
 }
 
 ?>
+
+<?php if (isset($_GET["sucesso"]) && $_GET["sucesso"] === "excluido"): ?>
+    <div class="mensagem-sucesso">
+        Produto excluído com sucesso!
+    </div>
+<?php endif; ?>
+
+<?php if (isset($_GET["erro"])): ?>
+    <div class="mensagem-erro">
+        Não foi possível excluir o produto.
+    </div>
+<?php endif; ?>
 
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -183,17 +209,37 @@ if (!$resultado) {
 
                                     <td>
                                         <span>
-                                          <?= htmlspecialchars($produto->status) ?>
+                                            <?= htmlspecialchars($produto->status) ?>
                                         </span>
                                     </td>
 
                                     <td>
+
                                         <button
                                             class="acao btn-acao"
                                             type="button"
-                                            onclick="abrirModal()">
+
+                                            onclick="abrirModal(this)"
+
+                                            data-id="<?= $produto->id_produto ?>"
+                                            data-nome="<?= htmlspecialchars($produto->nome, ENT_QUOTES, 'UTF-8') ?>"
+                                            data-descricao="<?= htmlspecialchars($produto->descricao, ENT_QUOTES, 'UTF-8') ?>"
+                                            data-preco="<?= number_format($produto->preco, 2, ',', '.') ?>"
+                                            data-estoque="<?= $produto->estoque_total ?>"
+                                            data-categoria="<?= htmlspecialchars($produto->categoria, ENT_QUOTES, 'UTF-8') ?>"
+                                            data-genero="<?= htmlspecialchars($produto->genero, ENT_QUOTES, 'UTF-8') ?>"
+                                            data-status="<?= htmlspecialchars($produto->status, ENT_QUOTES, 'UTF-8') ?>"
+
+                                            data-imagens="<?= htmlspecialchars(
+                                                                json_encode($imagens_produtos[$produto->id_produto] ?? []),
+                                                                ENT_QUOTES,
+                                                                'UTF-8'
+                                                            ) ?>">
+
                                             •••
+
                                         </button>
+
                                     </td>
 
                                 </tr>
@@ -212,6 +258,8 @@ if (!$resultado) {
     </main>
 
     <!-- MODAL -->
+
+    <!-- MODAL -->
     <div class="modal-overlay" id="modalProduto">
 
         <div class="modal-container">
@@ -220,13 +268,14 @@ if (!$resultado) {
             <div class="modal-imagens">
 
                 <div class="imagem-principal">
-                    <img src="image/produto.png" alt="Imagem do produto">
+                    <img
+                        src=""
+                        alt="Imagem do produto"
+                        id="imagemPrincipal">
                 </div>
 
-                <div class="miniaturas">
-                    <img src="image/produto.png" alt="Miniatura 1">
-                    <img src="image/produto2.png" alt="Miniatura 2">
-                    <img src="image/produto3.png" alt="Miniatura 3">
+                <div class="miniaturas" id="miniaturas">
+                    <!-- Imagens carregadas pelo JavaScript -->
                 </div>
 
             </div>
@@ -234,36 +283,49 @@ if (!$resultado) {
             <!-- LADO DIREITO: INFORMAÇÕES -->
             <div class="modal-informacoes">
 
-                <h2>Nome do produto</h2>
+                <h2 id="modalNome">Nome do produto</h2>
 
-                <h1 class="precoM">R$ 500,00</h1>
+                <h1 class="precoM" id="modalPreco">R$ 0,00</h1>
 
-                <h3>Estoque: 30</h3>
+                <h3 id="modalEstoque">Estoque: 0</h3>
 
                 <hr>
 
                 <div class="detalhes-produto">
-                    <p>Descrição: Descrição breve do produto...</p>
-                    <p>Categoria: Calças</p>
-                    <p>Gênero: Feminino</p>
-                    <p>Status: Ativo</p>
+
+                    <p id="modalDescricao">Descrição:</p>
+
+                    <p id="modalCategoria">Categoria:</p>
+
+                    <p id="modalGenero">Gênero:</p>
+
+                    <p id="modalStatus">Status:</p>
+
                 </div>
 
                 <!-- BOTÕES -->
                 <div class="modal-botoes">
 
-                    <button class="btn-voltar" onclick="fecharModal()">
-                        <img src="./image/Sair.svg" alt=""> Voltar
+                    <button
+                        class="btn-voltar"
+                        type="button"
+                        onclick="fecharModal()">
+
+                        <img src="./image/Sair.svg" alt="">
+                        Voltar
+
                     </button>
 
-                    <a href="editar-produto.php?id=1" class="btn-editar">
-                        <img src="./image/Editar.png" alt=""> Editar
+                    <a href="#" class="btn-editar" id="btnEditar">
+
+                        <img src="./image/Editar.png" alt="">
+                        Editar
+
                     </a>
 
-                    <a href="excluir-produto.php?id=1"
-                        class="btn-excluir"
-                        onclick="return confirm('Deseja realmente excluir este produto?')">
-                        <img src="./image/Excluir.png" alt=""> Excluir
+                    <a href="#" id="btnExcluir" class="btn-excluir"
+                        onclick="return confirmarExclusao(event)">
+                        Excluir produto
                     </a>
 
                 </div>
@@ -273,6 +335,7 @@ if (!$resultado) {
         </div>
 
     </div>
+
     <script src="./js/produtos.js"></script>
 </body>
 
