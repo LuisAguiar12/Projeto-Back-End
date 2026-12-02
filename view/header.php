@@ -42,7 +42,7 @@ require_once __DIR__ . "/../data/sessao_carrinho.php";
 
         <nav class="header-acoes" aria-label="Busca, conta e carrinho">
             <button class="header-busca-toggle" type="button" aria-label="Abrir busca" aria-expanded="false" aria-controls="busca-site"><img src="./image/search.svg" alt=""></button>
-            <a class="header-conta" href="./login.html" aria-label="Minha conta"><img src="./image/account-circle.svg" alt=""></a>
+            <a class="header-conta" href="../login.php" aria-label="Minha conta"><img src="./image/account-circle.svg" alt=""></a>
             <a class="header-carrinho" href="./carrinho.php" aria-label="Carrinho, <?= $quantidadeCarrinho ?> <?= $quantidadeCarrinho === 1 ? "item" : "itens" ?>">
                 <img src="./image/lewis_svg_assets/cart.svg" alt="">
                 <?php if ($quantidadeCarrinho > 0): ?><span class="carrinho-contador" aria-hidden="true"><?= $quantidadeCarrinho ?></span><?php endif; ?>
