@@ -111,7 +111,7 @@ Este projeto está em desenvolvimento e pode receber atualizações de interface
 
 **Vitor Hugo Araujo de Souza**
 
-**Matheu Henrique de Oliveira Chioda**
+**Matheus Henrique de Oliveira Chioda**
 
 **Luis Aguiar**
 
