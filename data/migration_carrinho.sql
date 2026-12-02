@@ -15,3 +15,4 @@ CREATE TABLE IF NOT EXISTS carrinhos_visitantes (
     CONSTRAINT fk_carrinho_visitante_tamanho FOREIGN KEY (id_tamanho)
         REFERENCES tamanhos (id_tamanho)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
